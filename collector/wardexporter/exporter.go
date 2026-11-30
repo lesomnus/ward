@@ -25,6 +25,7 @@ import (
 	"go.uber.org/zap/exp/zapslog"
 
 	"github.com/lesomnus/ward/cli"
+	"github.com/lesomnus/ward/dashboard"
 )
 
 var typ = component.MustNewType("ward")
@@ -90,6 +91,10 @@ func (w *shared) start(ctx context.Context) error {
 	if err != nil {
 		w.started--
 		return err
+	}
+	// Validate made sure there is an http listener that answers a browser.
+	if w.cfg.Dashboard.on() && inst.Web != nil {
+		inst.Web.Handle("/", dashboard.Handler())
 	}
 	w.inst = inst
 	return nil
