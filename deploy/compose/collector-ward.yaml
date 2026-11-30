@@ -10,6 +10,8 @@ receivers:
 exporters:
   ward:
     queue_size: 4096
+    # The dashboard's page at / on ward.http, beside the API it reads.
+    dashboard: {enabled: true}
     ward:
       # Ward in the local environment (docker-compose.yaml). Every value is written
       # out -- Ward refuses to start on a missing one -- and each is the design's
@@ -19,6 +21,12 @@ exporters:
       server:
         # The gRPC API.
         addr: ":14319"
+      http:
+        # The same API for a browser: Connect and gRPC-Web, translated into the gRPC
+        # server. With Ward inside a Collector the dashboard is served here too
+        # (collector-ward.yaml); `ward serve` serves no page.
+        addr: ":14320"
+        allow_web: true
       db:
         driver: sqlite3
         # In the volume mounted at /var/lib/ward. WAL and synchronous(FULL): a

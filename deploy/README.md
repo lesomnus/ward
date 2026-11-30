@@ -37,7 +37,7 @@ docker compose down -v          # -v removes Ward's database too
 
 | Service | Node | `service.name` | Published |
 | --- | --- | --- | --- |
-| `ward` | | | 14319 gRPC API, 14317 OTLP/gRPC, 14318 OTLP/HTTP |
+| `ward` | | | 14319 gRPC API, 14320 the API for a browser (and the dashboard), 14317 OTLP/gRPC, 14318 OTLP/HTTP |
 | `edge-1` | edge-1 | (Collector) | |
 | `edge-2` | edge-2 | (Collector) | |
 | `emitter-1` | edge-1 | `emitter` | 18081 control |
@@ -47,6 +47,19 @@ docker compose down -v          # -v removes Ward's database too
 Ward is started as `ward --config /etc/ward/ward.yaml serve`, with its SQLite
 database in the volume `ward-state` at `/var/lib/ward`. Each Collector sends to
 `http://ward:14318`; Ward sends its canary to each Collector's `:4317`.
+
+### The dashboard
+
+With Ward inside a Collector the dashboard is at <http://localhost:14320/>:
+
+```sh
+docker compose -f docker-compose.yaml -f docker-compose.collector.yaml up -d --build
+WARD_DASHBOARD=1 go test -tags e2e -count=1 -v -run TestBrowser ./deploy/compose/
+```
+
+`ward serve` serves the same API on 14320 but no page. To work on the page
+against it, run `npm run dev` in `ts/`: it serves the page on 5173 and passes
+the calls on to 14320.
 
 The Collectors and emitters run without Ward, for working on the pipeline or
 on Ward outside the container:
