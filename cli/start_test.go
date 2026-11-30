@@ -2,9 +2,12 @@ package cli_test
 
 import (
 	"context"
+	"io"
 	"net"
+	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -13,6 +16,8 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/protobuf/types/known/durationpb"
+
+	"github.com/lesomnus/payday/config"
 
 	app "github.com/lesomnus/ward"
 	"github.com/lesomnus/ward/cli"
@@ -96,6 +101,9 @@ func TestStart(t *testing.T) {
 			t.Errorf("shutdown: %v", err)
 		}
 	}()
+	if i.Web != nil {
+		t.Error("a browser's listener without an http address")
+	}
 
 	conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
@@ -105,6 +113,81 @@ func TestStart(t *testing.T) {
 	issues := app.NewIssueServiceClient(conn)
 
 	waitIssue(t, issues, i, "app.error")
+}
+
+// A browser reaches the same API on the http address -- a Connect call is a
+// POST of JSON that says it is one -- and the program that embeds Ward serves
+// its own routes beside it.
+func TestStartServesABrowser(t *testing.T) {
+	ctx := context.Background()
+	c, addr := embedded(t, t.TempDir())
+	web := freeAddr(t)
+	c.Http = config.HttpConfig{Addr: web, AllowWeb: true}
+	i, err := cli.Start(ctx, c, 16)
+	if err != nil {
+		t.Fatalf("start: %v", err)
+	}
+	if i.Web == nil {
+		t.Fatal("no browser's listener on an http address")
+	}
+	i.Web.HandleFunc("/hello", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("page")) })
+
+	conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	waitIssue(t, app.NewIssueServiceClient(conn), i, "app.error")
+
+	req, err := http.NewRequest(http.MethodPost, "http://"+web+"/ward.IssueService/List", strings.NewReader("{}"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Connect-Protocol-Version", "1")
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatalf("connect call: %v", err)
+	}
+	body, _ := io.ReadAll(res.Body)
+	res.Body.Close()
+	if res.StatusCode != http.StatusOK || !strings.HasPrefix(res.Header.Get("Content-Type"), "application/json") {
+		t.Fatalf("connect call: %d %s: %s", res.StatusCode, res.Header.Get("Content-Type"), body)
+	}
+	if !strings.Contains(string(body), `"app.error"`) {
+		t.Fatalf("connect call: the open issue is not in %s", body)
+	}
+
+	res, err = http.Get("http://" + web + "/hello")
+	if err != nil {
+		t.Fatalf("the embedder's route: %v", err)
+	}
+	body, _ = io.ReadAll(res.Body)
+	res.Body.Close()
+	if res.StatusCode != http.StatusOK || string(body) != "page" {
+		t.Fatalf("the embedder's route: %d %q", res.StatusCode, body)
+	}
+
+	sctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	if err := i.Shutdown(sctx); err != nil {
+		t.Errorf("shutdown: %v", err)
+	}
+	if conn, err := net.DialTimeout("tcp", web, time.Second); err == nil {
+		conn.Close()
+		t.Error("the browser's listener is still open after shutdown")
+	}
+}
+
+// freeAddr is a loopback address nothing listens on, for now.
+func freeAddr(t *testing.T) string {
+	t.Helper()
+	free, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer free.Close()
+	return free.Addr().String()
 }
 
 // appError hands Ward an ERROR record of the app on n1, as a Collector would.

@@ -3,12 +3,15 @@ package cmd
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"net"
+	"net/http"
 	"time"
 
 	"github.com/lesomnus/otx/log"
 	"github.com/protobuf-orm/ent/dialect"
 	entsql "github.com/protobuf-orm/ent/dialect/sql"
+	"golang.org/x/sync/errgroup"
 	"google.golang.org/grpc"
 
 	"github.com/lesomnus/payday/access"
@@ -19,6 +22,7 @@ import (
 	"github.com/lesomnus/payday/resource"
 	"github.com/lesomnus/payday/trail"
 	"github.com/lesomnus/payday/watch"
+	"github.com/lesomnus/payday/web"
 
 	app "github.com/lesomnus/ward"
 	"github.com/lesomnus/ward/engine"
@@ -204,25 +208,85 @@ func (s *Server) accessed() access.Config {
 	}
 }
 
-// Serve answers on l until ctx is done.
-func (s *Server) Serve(ctx context.Context, c Config, l net.Listener) error {
+// Front is what a caller reaches Ward through: the gRPC server, and the mux a
+// browser reaches the same server on.
+type Front struct {
+	Grpc *grpc.Server
+
+	// Web is payday's second listener -- Connect and gRPC-Web translated into
+	// Grpc -- and nil when the configuration names no http address. A program
+	// that embeds Ward adds its own routes to it, a page for one, before or
+	// after Serve starts: a ServeMux resolves a route when a request arrives.
+	// Ward adds none; what is served beside the API is the embedder's.
+	Web *web.Mux
+}
+
+// Front builds what Serve answers on.
+func (s *Server) Front(ctx context.Context, c Config) (*Front, error) {
 	g, err := s.Grpc(ctx, c)
 	if err != nil {
-		return err
+		return nil, err
 	}
+
+	f := &Front{Grpc: g}
+	if c.Http.Serves() {
+		m, err := web.New(c.Http, g)
+		if err != nil {
+			return nil, err
+		}
+		f.Web = m
+	}
+
+	return f, nil
+}
+
+// Serve answers on l with f.Grpc and, when h is not nil, on h with f.Web,
+// until ctx is done or one of them fails.
+func (s *Server) Serve(ctx context.Context, f *Front, l net.Listener, h net.Listener) error {
+	eg, ctx := errgroup.WithContext(ctx)
 
 	stopped := make(chan struct{})
-	go func() {
+	eg.Go(func() error {
 		<-ctx.Done()
-		g.GracefulStop()
+		f.Grpc.GracefulStop()
 		close(stopped)
-	}()
-
-	err = g.Serve(l)
-	if ctx.Err() == nil {
+		return nil
+	})
+	eg.Go(func() error {
+		err := f.Grpc.Serve(l)
+		if ctx.Err() != nil {
+			<-stopped
+			return nil
+		}
+		if err == nil {
+			err = errors.New("grpc: the server stopped")
+		}
 		return err
+	})
+
+	if h != nil {
+		hs := &http.Server{Handler: f.Web, ReadHeaderTimeout: 10 * time.Second}
+		eg.Go(func() error {
+			<-ctx.Done()
+			// A Follow a page holds open is still a request, so waiting for
+			// it would be waiting for the page to close; it gets a moment.
+			last, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
+			defer cancel()
+			if err := hs.Shutdown(last); err != nil {
+				return hs.Close()
+			}
+			return nil
+		})
+		eg.Go(func() error {
+			err := hs.Serve(h)
+			if errors.Is(err, http.ErrServerClosed) && ctx.Err() != nil {
+				return nil
+			}
+			return err
+		})
 	}
-	<-stopped
+
+	err := eg.Wait()
 
 	last, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancel()

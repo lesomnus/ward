@@ -32,6 +32,12 @@ type Config struct {
 	Watch  config.WatchConfig  `yaml:"watch"`
 	Spin   config.SpinConfig   `yaml:"spin"`
 
+	// Http is where a browser reaches the same API: Connect and gRPC-Web over
+	// HTTP, translated into the gRPC server (payday's `web`). Nothing written
+	// down is no such listener, which is how Ward has always run; a page of its
+	// own does not need one, a page served by the program that embeds Ward does.
+	Http config.HttpConfig `yaml:"http"`
+
 	// How long the trail keeps a row, per kind of thing. Every write this app
 	// makes is recorded, and nothing else applies a window, so a deployment
 	// that names none keeps all of it forever -- which is this field left

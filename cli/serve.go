@@ -14,6 +14,7 @@ import (
 	"golang.org/x/sync/errgroup"
 
 	"github.com/lesomnus/payday/spin"
+	"github.com/lesomnus/payday/web"
 
 	"github.com/lesomnus/ward/api"
 	"github.com/lesomnus/ward/cmd"
@@ -105,14 +106,36 @@ func (r *Running) Run(ctx context.Context, g *errgroup.Group) {
 	}
 }
 
-// serve runs the gRPC server on l, the sweeps under lease and everything in r,
-// until ctx is done or one of them fails.
-func serve(ctx context.Context, c *cmd.Config, s *cmd.Server, r *Running, l net.Listener, lease spin.Lease) error {
+// serve runs f on l (gRPC) and h (a browser, when not nil), the sweeps under
+// lease and everything in r, until ctx is done or one of them fails.
+func serve(ctx context.Context, s *cmd.Server, r *Running, f *cmd.Front, l net.Listener, h net.Listener, lease spin.Lease) error {
 	g, ctx := errgroup.WithContext(ctx)
 	g.Go(func() error { return spin.Run(ctx, slices.Values(s.Spin), spin.WithLease(lease)) })
-	g.Go(func() error { return s.Serve(ctx, *c, l) })
+	g.Go(func() error { return s.Serve(ctx, f, l, h) })
 	r.Run(ctx, g)
 	return g.Wait()
+}
+
+// listen opens where f answers: c.Server for gRPC, and c.Http when f has a
+// browser's mux. h is nil without one.
+func listen(ctx context.Context, c *cmd.Config, f *cmd.Front) (l net.Listener, h net.Listener, err error) {
+	l, err = net.Listen("tcp", c.Server.ListenAddr())
+	if err != nil {
+		return nil, nil, err
+	}
+	log.From(ctx).InfoContext(ctx, "grpc", slog.String("addr", l.Addr().String()))
+
+	if f.Web == nil {
+		return l, nil, nil
+	}
+	h, err = net.Listen("tcp", c.Http.Addr)
+	if err != nil {
+		l.Close()
+		return nil, nil, fmt.Errorf("http: %w", err)
+	}
+	log.From(ctx).InfoContext(ctx, "http", slog.String("addr", h.Addr().String()), slog.Bool("allow_web", c.Http.AllowWeb))
+
+	return l, h, nil
 }
 
 // NewCmdServe is `ward serve`: bring the database up to date, then answer.
@@ -156,13 +179,16 @@ func NewCmdServe(c *cmd.Config) *xli.Command {
 			if err != nil {
 				return err
 			}
-			l, err := net.Listen("tcp", c.Server.ListenAddr())
+			f, err := s.Front(ctx, *c)
 			if err != nil {
 				return err
 			}
-			log.From(ctx).InfoContext(ctx, "grpc", slog.String("addr", l.Addr().String()))
+			l, h, err := listen(ctx, c, f)
+			if err != nil {
+				return err
+			}
 
-			return serve(ctx, c, s, r, l, lease)
+			return serve(ctx, s, r, f, l, h, lease)
 		}),
 	}
 }
@@ -172,6 +198,11 @@ func NewCmdServe(c *cmd.Config) *xli.Command {
 // never waits and never fails (signal.Queue).
 type Instance struct {
 	Sink signal.Sink
+
+	// Web is where a browser reaches this Ward -- Connect and gRPC-Web over
+	// HTTP, on the configuration's http address -- and nil when it names none.
+	// The program that embeds Ward adds its own routes to it.
+	Web *web.Mux
 
 	s      *cmd.Server
 	cancel context.CancelFunc
@@ -207,16 +238,20 @@ func Start(ctx context.Context, c cmd.Config, queue int) (*Instance, error) {
 		s.Close()
 		return nil, err
 	}
-	l, err := net.Listen("tcp", c.Server.ListenAddr())
+	f, err := s.Front(ctx, c)
 	if err != nil {
 		s.Close()
 		return nil, err
 	}
-	log.From(ctx).InfoContext(ctx, "grpc", slog.String("addr", l.Addr().String()))
+	l, h, err := listen(ctx, &c, f)
+	if err != nil {
+		s.Close()
+		return nil, err
+	}
 
 	run, cancel := context.WithCancel(context.WithoutCancel(ctx))
-	i := &Instance{Sink: r.Queue, s: s, cancel: cancel, done: make(chan error, 1)}
-	go func() { i.done <- serve(run, &c, s, r, l, lease) }()
+	i := &Instance{Sink: r.Queue, Web: f.Web, s: s, cancel: cancel, done: make(chan error, 1)}
+	go func() { i.done <- serve(run, s, r, f, l, h, lease) }()
 	return i, nil
 }
 
