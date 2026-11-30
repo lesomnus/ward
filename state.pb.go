@@ -1911,6 +1911,7 @@ type Rule struct {
 	xxx_hidden_Definition string                 `protobuf:"bytes,6,opt,name=definition"`
 	xxx_hidden_Source     string                 `protobuf:"bytes,7,opt,name=source"`
 	xxx_hidden_Nodes      []string               `protobuf:"bytes,8,rep,name=nodes"`
+	xxx_hidden_Criteria   *Criteria              `protobuf:"bytes,9,opt,name=criteria"`
 	unknownFields         protoimpl.UnknownFields
 	sizeCache             protoimpl.SizeCache
 }
@@ -1996,6 +1997,13 @@ func (x *Rule) GetNodes() []string {
 	return nil
 }
 
+func (x *Rule) GetCriteria() *Criteria {
+	if x != nil {
+		return x.xxx_hidden_Criteria
+	}
+	return nil
+}
+
 func (x *Rule) SetId(v string) {
 	x.xxx_hidden_Id = v
 }
@@ -2028,6 +2036,21 @@ func (x *Rule) SetNodes(v []string) {
 	x.xxx_hidden_Nodes = v
 }
 
+func (x *Rule) SetCriteria(v *Criteria) {
+	x.xxx_hidden_Criteria = v
+}
+
+func (x *Rule) HasCriteria() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Criteria != nil
+}
+
+func (x *Rule) ClearCriteria() {
+	x.xxx_hidden_Criteria = nil
+}
+
 type Rule_builder struct {
 	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
 
@@ -2044,6 +2067,10 @@ type Rule_builder struct {
 	// metric rule over host metrics. What produces the signals it judges.
 	Source string
 	Nodes  []string
+	// What it judges and what it calls normal, read out of the definition: what
+	// a reader shows beside a Condition's value to say why it is normal or not,
+	// without interpreting the definition a second time.
+	Criteria *Criteria
 }
 
 func (b0 Rule_builder) Build() *Rule {
@@ -2058,6 +2085,721 @@ func (b0 Rule_builder) Build() *Rule {
 	x.xxx_hidden_Definition = b.Definition
 	x.xxx_hidden_Source = b.Source
 	x.xxx_hidden_Nodes = b.Nodes
+	x.xxx_hidden_Criteria = b.Criteria
+	return m0
+}
+
+// Criteria is what a rule judges, and the values or states it calls normal.
+// Which fields are set depends on the rule's kind. An expression -- a match,
+// release, when or suppress_when -- is as the definition writes it, on one
+// line.
+type Criteria struct {
+	state                         protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Metric             string                 `protobuf:"bytes,1,opt,name=metric"`
+	xxx_hidden_MetricMatch        string                 `protobuf:"bytes,2,opt,name=metric_match,json=metricMatch"`
+	xxx_hidden_Of                 string                 `protobuf:"bytes,3,opt,name=of"`
+	xxx_hidden_Window             *durationpb.Duration   `protobuf:"bytes,4,opt,name=window"`
+	xxx_hidden_Across             string                 `protobuf:"bytes,5,opt,name=across"`
+	xxx_hidden_Levels             *[]*CriteriaLevel      `protobuf:"bytes,6,rep,name=levels"`
+	xxx_hidden_NormalMin          float64                `protobuf:"fixed64,7,opt,name=normal_min,json=normalMin"`
+	xxx_hidden_NormalMax          float64                `protobuf:"fixed64,8,opt,name=normal_max,json=normalMax"`
+	xxx_hidden_Deadband           float64                `protobuf:"fixed64,9,opt,name=deadband"`
+	xxx_hidden_RelativeToConstant float64                `protobuf:"fixed64,10,opt,name=relative_to_constant,json=relativeToConstant"`
+	xxx_hidden_RelativeToMetric   string                 `protobuf:"bytes,11,opt,name=relative_to_metric,json=relativeToMetric"`
+	xxx_hidden_StateFrom          string                 `protobuf:"bytes,12,opt,name=state_from,json=stateFrom"`
+	xxx_hidden_NormalStates       []string               `protobuf:"bytes,13,rep,name=normal_states,json=normalStates"`
+	xxx_hidden_AbnormalStates     map[string]string      `protobuf:"bytes,14,rep,name=abnormal_states,json=abnormalStates" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	xxx_hidden_OtherSeverity      string                 `protobuf:"bytes,15,opt,name=other_severity,json=otherSeverity"`
+	xxx_hidden_Match              string                 `protobuf:"bytes,16,opt,name=match"`
+	xxx_hidden_Count              int64                  `protobuf:"varint,17,opt,name=count"`
+	xxx_hidden_Within             *durationpb.Duration   `protobuf:"bytes,18,opt,name=within"`
+	xxx_hidden_Release            string                 `protobuf:"bytes,19,opt,name=release"`
+	xxx_hidden_ResolveAfter       *durationpb.Duration   `protobuf:"bytes,20,opt,name=resolve_after,json=resolveAfter"`
+	xxx_hidden_ActivateFor        *durationpb.Duration   `protobuf:"bytes,21,opt,name=activate_for,json=activateFor"`
+	xxx_hidden_ResolveFor         *durationpb.Duration   `protobuf:"bytes,22,opt,name=resolve_for,json=resolveFor"`
+	xxx_hidden_UnobservableFor    *durationpb.Duration   `protobuf:"bytes,23,opt,name=unobservable_for,json=unobservableFor"`
+	xxx_hidden_ObservableFor      *durationpb.Duration   `protobuf:"bytes,24,opt,name=observable_for,json=observableFor"`
+	xxx_hidden_When               string                 `protobuf:"bytes,25,opt,name=when"`
+	xxx_hidden_SuppressWhen       string                 `protobuf:"bytes,26,opt,name=suppress_when,json=suppressWhen"`
+	XXX_raceDetectHookData        protoimpl.RaceDetectHookData
+	XXX_presence                  [1]uint32
+	unknownFields                 protoimpl.UnknownFields
+	sizeCache                     protoimpl.SizeCache
+}
+
+func (x *Criteria) Reset() {
+	*x = Criteria{}
+	mi := &file_ward_state_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Criteria) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Criteria) ProtoMessage() {}
+
+func (x *Criteria) ProtoReflect() protoreflect.Message {
+	mi := &file_ward_state_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *Criteria) GetMetric() string {
+	if x != nil {
+		return x.xxx_hidden_Metric
+	}
+	return ""
+}
+
+func (x *Criteria) GetMetricMatch() string {
+	if x != nil {
+		return x.xxx_hidden_MetricMatch
+	}
+	return ""
+}
+
+func (x *Criteria) GetOf() string {
+	if x != nil {
+		return x.xxx_hidden_Of
+	}
+	return ""
+}
+
+func (x *Criteria) GetWindow() *durationpb.Duration {
+	if x != nil {
+		return x.xxx_hidden_Window
+	}
+	return nil
+}
+
+func (x *Criteria) GetAcross() string {
+	if x != nil {
+		return x.xxx_hidden_Across
+	}
+	return ""
+}
+
+func (x *Criteria) GetLevels() []*CriteriaLevel {
+	if x != nil {
+		if x.xxx_hidden_Levels != nil {
+			return *x.xxx_hidden_Levels
+		}
+	}
+	return nil
+}
+
+func (x *Criteria) GetNormalMin() float64 {
+	if x != nil {
+		return x.xxx_hidden_NormalMin
+	}
+	return 0
+}
+
+func (x *Criteria) GetNormalMax() float64 {
+	if x != nil {
+		return x.xxx_hidden_NormalMax
+	}
+	return 0
+}
+
+func (x *Criteria) GetDeadband() float64 {
+	if x != nil {
+		return x.xxx_hidden_Deadband
+	}
+	return 0
+}
+
+func (x *Criteria) GetRelativeToConstant() float64 {
+	if x != nil {
+		return x.xxx_hidden_RelativeToConstant
+	}
+	return 0
+}
+
+func (x *Criteria) GetRelativeToMetric() string {
+	if x != nil {
+		return x.xxx_hidden_RelativeToMetric
+	}
+	return ""
+}
+
+func (x *Criteria) GetStateFrom() string {
+	if x != nil {
+		return x.xxx_hidden_StateFrom
+	}
+	return ""
+}
+
+func (x *Criteria) GetNormalStates() []string {
+	if x != nil {
+		return x.xxx_hidden_NormalStates
+	}
+	return nil
+}
+
+func (x *Criteria) GetAbnormalStates() map[string]string {
+	if x != nil {
+		return x.xxx_hidden_AbnormalStates
+	}
+	return nil
+}
+
+func (x *Criteria) GetOtherSeverity() string {
+	if x != nil {
+		return x.xxx_hidden_OtherSeverity
+	}
+	return ""
+}
+
+func (x *Criteria) GetMatch() string {
+	if x != nil {
+		return x.xxx_hidden_Match
+	}
+	return ""
+}
+
+func (x *Criteria) GetCount() int64 {
+	if x != nil {
+		return x.xxx_hidden_Count
+	}
+	return 0
+}
+
+func (x *Criteria) GetWithin() *durationpb.Duration {
+	if x != nil {
+		return x.xxx_hidden_Within
+	}
+	return nil
+}
+
+func (x *Criteria) GetRelease() string {
+	if x != nil {
+		return x.xxx_hidden_Release
+	}
+	return ""
+}
+
+func (x *Criteria) GetResolveAfter() *durationpb.Duration {
+	if x != nil {
+		return x.xxx_hidden_ResolveAfter
+	}
+	return nil
+}
+
+func (x *Criteria) GetActivateFor() *durationpb.Duration {
+	if x != nil {
+		return x.xxx_hidden_ActivateFor
+	}
+	return nil
+}
+
+func (x *Criteria) GetResolveFor() *durationpb.Duration {
+	if x != nil {
+		return x.xxx_hidden_ResolveFor
+	}
+	return nil
+}
+
+func (x *Criteria) GetUnobservableFor() *durationpb.Duration {
+	if x != nil {
+		return x.xxx_hidden_UnobservableFor
+	}
+	return nil
+}
+
+func (x *Criteria) GetObservableFor() *durationpb.Duration {
+	if x != nil {
+		return x.xxx_hidden_ObservableFor
+	}
+	return nil
+}
+
+func (x *Criteria) GetWhen() string {
+	if x != nil {
+		return x.xxx_hidden_When
+	}
+	return ""
+}
+
+func (x *Criteria) GetSuppressWhen() string {
+	if x != nil {
+		return x.xxx_hidden_SuppressWhen
+	}
+	return ""
+}
+
+func (x *Criteria) SetMetric(v string) {
+	x.xxx_hidden_Metric = v
+}
+
+func (x *Criteria) SetMetricMatch(v string) {
+	x.xxx_hidden_MetricMatch = v
+}
+
+func (x *Criteria) SetOf(v string) {
+	x.xxx_hidden_Of = v
+}
+
+func (x *Criteria) SetWindow(v *durationpb.Duration) {
+	x.xxx_hidden_Window = v
+}
+
+func (x *Criteria) SetAcross(v string) {
+	x.xxx_hidden_Across = v
+}
+
+func (x *Criteria) SetLevels(v []*CriteriaLevel) {
+	x.xxx_hidden_Levels = &v
+}
+
+func (x *Criteria) SetNormalMin(v float64) {
+	x.xxx_hidden_NormalMin = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 26)
+}
+
+func (x *Criteria) SetNormalMax(v float64) {
+	x.xxx_hidden_NormalMax = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 26)
+}
+
+func (x *Criteria) SetDeadband(v float64) {
+	x.xxx_hidden_Deadband = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 8, 26)
+}
+
+func (x *Criteria) SetRelativeToConstant(v float64) {
+	x.xxx_hidden_RelativeToConstant = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 26)
+}
+
+func (x *Criteria) SetRelativeToMetric(v string) {
+	x.xxx_hidden_RelativeToMetric = v
+}
+
+func (x *Criteria) SetStateFrom(v string) {
+	x.xxx_hidden_StateFrom = v
+}
+
+func (x *Criteria) SetNormalStates(v []string) {
+	x.xxx_hidden_NormalStates = v
+}
+
+func (x *Criteria) SetAbnormalStates(v map[string]string) {
+	x.xxx_hidden_AbnormalStates = v
+}
+
+func (x *Criteria) SetOtherSeverity(v string) {
+	x.xxx_hidden_OtherSeverity = v
+}
+
+func (x *Criteria) SetMatch(v string) {
+	x.xxx_hidden_Match = v
+}
+
+func (x *Criteria) SetCount(v int64) {
+	x.xxx_hidden_Count = v
+}
+
+func (x *Criteria) SetWithin(v *durationpb.Duration) {
+	x.xxx_hidden_Within = v
+}
+
+func (x *Criteria) SetRelease(v string) {
+	x.xxx_hidden_Release = v
+}
+
+func (x *Criteria) SetResolveAfter(v *durationpb.Duration) {
+	x.xxx_hidden_ResolveAfter = v
+}
+
+func (x *Criteria) SetActivateFor(v *durationpb.Duration) {
+	x.xxx_hidden_ActivateFor = v
+}
+
+func (x *Criteria) SetResolveFor(v *durationpb.Duration) {
+	x.xxx_hidden_ResolveFor = v
+}
+
+func (x *Criteria) SetUnobservableFor(v *durationpb.Duration) {
+	x.xxx_hidden_UnobservableFor = v
+}
+
+func (x *Criteria) SetObservableFor(v *durationpb.Duration) {
+	x.xxx_hidden_ObservableFor = v
+}
+
+func (x *Criteria) SetWhen(v string) {
+	x.xxx_hidden_When = v
+}
+
+func (x *Criteria) SetSuppressWhen(v string) {
+	x.xxx_hidden_SuppressWhen = v
+}
+
+func (x *Criteria) HasWindow() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Window != nil
+}
+
+func (x *Criteria) HasNormalMin() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
+}
+
+func (x *Criteria) HasNormalMax() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
+}
+
+func (x *Criteria) HasDeadband() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 8)
+}
+
+func (x *Criteria) HasRelativeToConstant() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 9)
+}
+
+func (x *Criteria) HasWithin() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Within != nil
+}
+
+func (x *Criteria) HasResolveAfter() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_ResolveAfter != nil
+}
+
+func (x *Criteria) HasActivateFor() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_ActivateFor != nil
+}
+
+func (x *Criteria) HasResolveFor() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_ResolveFor != nil
+}
+
+func (x *Criteria) HasUnobservableFor() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_UnobservableFor != nil
+}
+
+func (x *Criteria) HasObservableFor() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_ObservableFor != nil
+}
+
+func (x *Criteria) ClearWindow() {
+	x.xxx_hidden_Window = nil
+}
+
+func (x *Criteria) ClearNormalMin() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
+	x.xxx_hidden_NormalMin = 0
+}
+
+func (x *Criteria) ClearNormalMax() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
+	x.xxx_hidden_NormalMax = 0
+}
+
+func (x *Criteria) ClearDeadband() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 8)
+	x.xxx_hidden_Deadband = 0
+}
+
+func (x *Criteria) ClearRelativeToConstant() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 9)
+	x.xxx_hidden_RelativeToConstant = 0
+}
+
+func (x *Criteria) ClearWithin() {
+	x.xxx_hidden_Within = nil
+}
+
+func (x *Criteria) ClearResolveAfter() {
+	x.xxx_hidden_ResolveAfter = nil
+}
+
+func (x *Criteria) ClearActivateFor() {
+	x.xxx_hidden_ActivateFor = nil
+}
+
+func (x *Criteria) ClearResolveFor() {
+	x.xxx_hidden_ResolveFor = nil
+}
+
+func (x *Criteria) ClearUnobservableFor() {
+	x.xxx_hidden_UnobservableFor = nil
+}
+
+func (x *Criteria) ClearObservableFor() {
+	x.xxx_hidden_ObservableFor = nil
+}
+
+type Criteria_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The metric it reads and the series of it it selects, and how a window of
+	// them becomes the one value judged per Key: `of` (last, avg, min, max,
+	// rate, change, points or resets) over `window`, the series of one Key
+	// combined by `across`.
+	Metric      string
+	MetricMatch string
+	Of          string
+	Window      *durationpb.Duration
+	Across      string
+	// A limit's levels, most severe first: the first a value is in is the
+	// Condition's level.
+	Levels []*CriteriaLevel
+	// The values no level holds for, which are normal:
+	// normal_min <= value <= normal_max. A side no level bounds is absent.
+	NormalMin *float64
+	NormalMax *float64
+	// How far back past a level's bound a value has to come to leave the level.
+	Deadband *float64
+	// What the value is judged against, when not zero: the value is the
+	// metric's less this constant, or less this other metric of the same Key.
+	RelativeToConstant *float64
+	RelativeToMetric   string
+	// A state rule: where the state is read ("value", or an attribute's name),
+	// the states that are normal, the abnormal ones with their severity, and the
+	// severity of any state not named.
+	StateFrom      string
+	NormalStates   []string
+	AbnormalStates map[string]string
+	OtherSeverity  string
+	// The records it counts, and how many of them within how long make it
+	// active. It ends with a record matching release when one is written, and
+	// otherwise after resolve_after without one.
+	Match        string
+	Count        int64
+	Within       *durationpb.Duration
+	Release      string
+	ResolveAfter *durationpb.Duration
+	// How long what makes it active has to hold first, and how long it has to
+	// be gone before it resolves.
+	ActivateFor *durationpb.Duration
+	ResolveFor  *durationpb.Duration
+	// How long the node has to be unobservable before it is active, and
+	// observable again before it resolves.
+	UnobservableFor *durationpb.Duration
+	ObservableFor   *durationpb.Duration
+	// The expression over other rules' Conditions that makes it active.
+	When string
+	// What suppresses its Conditions, when written.
+	SuppressWhen string
+}
+
+func (b0 Criteria_builder) Build() *Criteria {
+	m0 := &Criteria{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Metric = b.Metric
+	x.xxx_hidden_MetricMatch = b.MetricMatch
+	x.xxx_hidden_Of = b.Of
+	x.xxx_hidden_Window = b.Window
+	x.xxx_hidden_Across = b.Across
+	x.xxx_hidden_Levels = &b.Levels
+	if b.NormalMin != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 26)
+		x.xxx_hidden_NormalMin = *b.NormalMin
+	}
+	if b.NormalMax != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 26)
+		x.xxx_hidden_NormalMax = *b.NormalMax
+	}
+	if b.Deadband != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 8, 26)
+		x.xxx_hidden_Deadband = *b.Deadband
+	}
+	if b.RelativeToConstant != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 26)
+		x.xxx_hidden_RelativeToConstant = *b.RelativeToConstant
+	}
+	x.xxx_hidden_RelativeToMetric = b.RelativeToMetric
+	x.xxx_hidden_StateFrom = b.StateFrom
+	x.xxx_hidden_NormalStates = b.NormalStates
+	x.xxx_hidden_AbnormalStates = b.AbnormalStates
+	x.xxx_hidden_OtherSeverity = b.OtherSeverity
+	x.xxx_hidden_Match = b.Match
+	x.xxx_hidden_Count = b.Count
+	x.xxx_hidden_Within = b.Within
+	x.xxx_hidden_Release = b.Release
+	x.xxx_hidden_ResolveAfter = b.ResolveAfter
+	x.xxx_hidden_ActivateFor = b.ActivateFor
+	x.xxx_hidden_ResolveFor = b.ResolveFor
+	x.xxx_hidden_UnobservableFor = b.UnobservableFor
+	x.xxx_hidden_ObservableFor = b.ObservableFor
+	x.xxx_hidden_When = b.When
+	x.xxx_hidden_SuppressWhen = b.SuppressWhen
+	return m0
+}
+
+// CriteriaLevel is one band of a limit. It holds while the value is above
+// `above` or below `below`: one of them, or both.
+type CriteriaLevel struct {
+	state                  protoimpl.MessageState `protogen:"opaque.v1"`
+	xxx_hidden_Name        string                 `protobuf:"bytes,1,opt,name=name"`
+	xxx_hidden_Severity    string                 `protobuf:"bytes,2,opt,name=severity"`
+	xxx_hidden_Above       float64                `protobuf:"fixed64,3,opt,name=above"`
+	xxx_hidden_Below       float64                `protobuf:"fixed64,4,opt,name=below"`
+	XXX_raceDetectHookData protoimpl.RaceDetectHookData
+	XXX_presence           [1]uint32
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
+}
+
+func (x *CriteriaLevel) Reset() {
+	*x = CriteriaLevel{}
+	mi := &file_ward_state_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CriteriaLevel) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CriteriaLevel) ProtoMessage() {}
+
+func (x *CriteriaLevel) ProtoReflect() protoreflect.Message {
+	mi := &file_ward_state_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+func (x *CriteriaLevel) GetName() string {
+	if x != nil {
+		return x.xxx_hidden_Name
+	}
+	return ""
+}
+
+func (x *CriteriaLevel) GetSeverity() string {
+	if x != nil {
+		return x.xxx_hidden_Severity
+	}
+	return ""
+}
+
+func (x *CriteriaLevel) GetAbove() float64 {
+	if x != nil {
+		return x.xxx_hidden_Above
+	}
+	return 0
+}
+
+func (x *CriteriaLevel) GetBelow() float64 {
+	if x != nil {
+		return x.xxx_hidden_Below
+	}
+	return 0
+}
+
+func (x *CriteriaLevel) SetName(v string) {
+	x.xxx_hidden_Name = v
+}
+
+func (x *CriteriaLevel) SetSeverity(v string) {
+	x.xxx_hidden_Severity = v
+}
+
+func (x *CriteriaLevel) SetAbove(v float64) {
+	x.xxx_hidden_Above = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 4)
+}
+
+func (x *CriteriaLevel) SetBelow(v float64) {
+	x.xxx_hidden_Below = v
+	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 4)
+}
+
+func (x *CriteriaLevel) HasAbove() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
+}
+
+func (x *CriteriaLevel) HasBelow() bool {
+	if x == nil {
+		return false
+	}
+	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
+}
+
+func (x *CriteriaLevel) ClearAbove() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
+	x.xxx_hidden_Above = 0
+}
+
+func (x *CriteriaLevel) ClearBelow() {
+	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
+	x.xxx_hidden_Below = 0
+}
+
+type CriteriaLevel_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	Name     string
+	Severity string
+	Above    *float64
+	Below    *float64
+}
+
+func (b0 CriteriaLevel_builder) Build() *CriteriaLevel {
+	m0 := &CriteriaLevel{}
+	b, x := &b0, m0
+	_, _ = b, x
+	x.xxx_hidden_Name = b.Name
+	x.xxx_hidden_Severity = b.Severity
+	if b.Above != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 4)
+		x.xxx_hidden_Above = *b.Above
+	}
+	if b.Below != nil {
+		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 4)
+		x.xxx_hidden_Below = *b.Below
+	}
 	return m0
 }
 
@@ -2070,7 +2812,7 @@ type RuleRef struct {
 
 func (x *RuleRef) Reset() {
 	*x = RuleRef{}
-	mi := &file_ward_state_proto_msgTypes[18]
+	mi := &file_ward_state_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2082,7 +2824,7 @@ func (x *RuleRef) String() string {
 func (*RuleRef) ProtoMessage() {}
 
 func (x *RuleRef) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[18]
+	mi := &file_ward_state_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2127,7 +2869,7 @@ type RuleGetRequest struct {
 
 func (x *RuleGetRequest) Reset() {
 	*x = RuleGetRequest{}
-	mi := &file_ward_state_proto_msgTypes[19]
+	mi := &file_ward_state_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2139,7 +2881,7 @@ func (x *RuleGetRequest) String() string {
 func (*RuleGetRequest) ProtoMessage() {}
 
 func (x *RuleGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[19]
+	mi := &file_ward_state_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2196,7 +2938,7 @@ type RuleFilter struct {
 
 func (x *RuleFilter) Reset() {
 	*x = RuleFilter{}
-	mi := &file_ward_state_proto_msgTypes[20]
+	mi := &file_ward_state_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2208,7 +2950,7 @@ func (x *RuleFilter) String() string {
 func (*RuleFilter) ProtoMessage() {}
 
 func (x *RuleFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[20]
+	mi := &file_ward_state_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2268,7 +3010,7 @@ type RuleListRequest struct {
 
 func (x *RuleListRequest) Reset() {
 	*x = RuleListRequest{}
-	mi := &file_ward_state_proto_msgTypes[21]
+	mi := &file_ward_state_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2280,7 +3022,7 @@ func (x *RuleListRequest) String() string {
 func (*RuleListRequest) ProtoMessage() {}
 
 func (x *RuleListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[21]
+	mi := &file_ward_state_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2354,7 +3096,7 @@ type RuleListResponse struct {
 
 func (x *RuleListResponse) Reset() {
 	*x = RuleListResponse{}
-	mi := &file_ward_state_proto_msgTypes[22]
+	mi := &file_ward_state_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2366,7 +3108,7 @@ func (x *RuleListResponse) String() string {
 func (*RuleListResponse) ProtoMessage() {}
 
 func (x *RuleListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[22]
+	mi := &file_ward_state_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2434,7 +3176,7 @@ type Provider struct {
 
 func (x *Provider) Reset() {
 	*x = Provider{}
-	mi := &file_ward_state_proto_msgTypes[23]
+	mi := &file_ward_state_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2446,7 +3188,7 @@ func (x *Provider) String() string {
 func (*Provider) ProtoMessage() {}
 
 func (x *Provider) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[23]
+	mi := &file_ward_state_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2609,7 +3351,7 @@ type ProviderRef struct {
 
 func (x *ProviderRef) Reset() {
 	*x = ProviderRef{}
-	mi := &file_ward_state_proto_msgTypes[24]
+	mi := &file_ward_state_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2621,7 +3363,7 @@ func (x *ProviderRef) String() string {
 func (*ProviderRef) ProtoMessage() {}
 
 func (x *ProviderRef) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[24]
+	mi := &file_ward_state_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2666,7 +3408,7 @@ type ProviderGetRequest struct {
 
 func (x *ProviderGetRequest) Reset() {
 	*x = ProviderGetRequest{}
-	mi := &file_ward_state_proto_msgTypes[25]
+	mi := &file_ward_state_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2678,7 +3420,7 @@ func (x *ProviderGetRequest) String() string {
 func (*ProviderGetRequest) ProtoMessage() {}
 
 func (x *ProviderGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[25]
+	mi := &file_ward_state_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2735,7 +3477,7 @@ type ProviderListRequest struct {
 
 func (x *ProviderListRequest) Reset() {
 	*x = ProviderListRequest{}
-	mi := &file_ward_state_proto_msgTypes[26]
+	mi := &file_ward_state_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2747,7 +3489,7 @@ func (x *ProviderListRequest) String() string {
 func (*ProviderListRequest) ProtoMessage() {}
 
 func (x *ProviderListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[26]
+	mi := &file_ward_state_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2806,7 +3548,7 @@ type ProviderListResponse struct {
 
 func (x *ProviderListResponse) Reset() {
 	*x = ProviderListResponse{}
-	mi := &file_ward_state_proto_msgTypes[27]
+	mi := &file_ward_state_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2818,7 +3560,7 @@ func (x *ProviderListResponse) String() string {
 func (*ProviderListResponse) ProtoMessage() {}
 
 func (x *ProviderListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[27]
+	mi := &file_ward_state_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2884,7 +3626,7 @@ type Node struct {
 
 func (x *Node) Reset() {
 	*x = Node{}
-	mi := &file_ward_state_proto_msgTypes[28]
+	mi := &file_ward_state_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2896,7 +3638,7 @@ func (x *Node) String() string {
 func (*Node) ProtoMessage() {}
 
 func (x *Node) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[28]
+	mi := &file_ward_state_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3039,7 +3781,7 @@ type Canary struct {
 
 func (x *Canary) Reset() {
 	*x = Canary{}
-	mi := &file_ward_state_proto_msgTypes[29]
+	mi := &file_ward_state_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3051,7 +3793,7 @@ func (x *Canary) String() string {
 func (*Canary) ProtoMessage() {}
 
 func (x *Canary) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[29]
+	mi := &file_ward_state_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3175,7 +3917,7 @@ type Gap struct {
 
 func (x *Gap) Reset() {
 	*x = Gap{}
-	mi := &file_ward_state_proto_msgTypes[30]
+	mi := &file_ward_state_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3187,7 +3929,7 @@ func (x *Gap) String() string {
 func (*Gap) ProtoMessage() {}
 
 func (x *Gap) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[30]
+	mi := &file_ward_state_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3281,7 +4023,7 @@ type NodeRef struct {
 
 func (x *NodeRef) Reset() {
 	*x = NodeRef{}
-	mi := &file_ward_state_proto_msgTypes[31]
+	mi := &file_ward_state_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3293,7 +4035,7 @@ func (x *NodeRef) String() string {
 func (*NodeRef) ProtoMessage() {}
 
 func (x *NodeRef) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[31]
+	mi := &file_ward_state_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3338,7 +4080,7 @@ type NodeGetRequest struct {
 
 func (x *NodeGetRequest) Reset() {
 	*x = NodeGetRequest{}
-	mi := &file_ward_state_proto_msgTypes[32]
+	mi := &file_ward_state_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3350,7 +4092,7 @@ func (x *NodeGetRequest) String() string {
 func (*NodeGetRequest) ProtoMessage() {}
 
 func (x *NodeGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[32]
+	mi := &file_ward_state_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3407,7 +4149,7 @@ type NodeListRequest struct {
 
 func (x *NodeListRequest) Reset() {
 	*x = NodeListRequest{}
-	mi := &file_ward_state_proto_msgTypes[33]
+	mi := &file_ward_state_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3419,7 +4161,7 @@ func (x *NodeListRequest) String() string {
 func (*NodeListRequest) ProtoMessage() {}
 
 func (x *NodeListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[33]
+	mi := &file_ward_state_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3478,7 +4220,7 @@ type NodeListResponse struct {
 
 func (x *NodeListResponse) Reset() {
 	*x = NodeListResponse{}
-	mi := &file_ward_state_proto_msgTypes[34]
+	mi := &file_ward_state_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3490,7 +4232,7 @@ func (x *NodeListResponse) String() string {
 func (*NodeListResponse) ProtoMessage() {}
 
 func (x *NodeListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[34]
+	mi := &file_ward_state_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3561,7 +4303,7 @@ type Status struct {
 
 func (x *Status) Reset() {
 	*x = Status{}
-	mi := &file_ward_state_proto_msgTypes[35]
+	mi := &file_ward_state_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3573,7 +4315,7 @@ func (x *Status) String() string {
 func (*Status) ProtoMessage() {}
 
 func (x *Status) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[35]
+	mi := &file_ward_state_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3786,7 +4528,7 @@ type Unmatched struct {
 
 func (x *Unmatched) Reset() {
 	*x = Unmatched{}
-	mi := &file_ward_state_proto_msgTypes[36]
+	mi := &file_ward_state_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3798,7 +4540,7 @@ func (x *Unmatched) String() string {
 func (*Unmatched) ProtoMessage() {}
 
 func (x *Unmatched) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[36]
+	mi := &file_ward_state_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3873,7 +4615,7 @@ type TypeViolation struct {
 
 func (x *TypeViolation) Reset() {
 	*x = TypeViolation{}
-	mi := &file_ward_state_proto_msgTypes[37]
+	mi := &file_ward_state_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3885,7 +4627,7 @@ func (x *TypeViolation) String() string {
 func (*TypeViolation) ProtoMessage() {}
 
 func (x *TypeViolation) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[37]
+	mi := &file_ward_state_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3981,7 +4723,7 @@ type StatusGetRequest struct {
 
 func (x *StatusGetRequest) Reset() {
 	*x = StatusGetRequest{}
-	mi := &file_ward_state_proto_msgTypes[38]
+	mi := &file_ward_state_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3993,7 +4735,7 @@ func (x *StatusGetRequest) String() string {
 func (*StatusGetRequest) ProtoMessage() {}
 
 func (x *StatusGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[38]
+	mi := &file_ward_state_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4032,7 +4774,7 @@ type Component struct {
 
 func (x *Component) Reset() {
 	*x = Component{}
-	mi := &file_ward_state_proto_msgTypes[39]
+	mi := &file_ward_state_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4044,7 +4786,7 @@ func (x *Component) String() string {
 func (*Component) ProtoMessage() {}
 
 func (x *Component) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[39]
+	mi := &file_ward_state_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4161,7 +4903,7 @@ type ComponentRef struct {
 
 func (x *ComponentRef) Reset() {
 	*x = ComponentRef{}
-	mi := &file_ward_state_proto_msgTypes[40]
+	mi := &file_ward_state_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4173,7 +4915,7 @@ func (x *ComponentRef) String() string {
 func (*ComponentRef) ProtoMessage() {}
 
 func (x *ComponentRef) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[40]
+	mi := &file_ward_state_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4218,7 +4960,7 @@ type ComponentGetRequest struct {
 
 func (x *ComponentGetRequest) Reset() {
 	*x = ComponentGetRequest{}
-	mi := &file_ward_state_proto_msgTypes[41]
+	mi := &file_ward_state_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4230,7 +4972,7 @@ func (x *ComponentGetRequest) String() string {
 func (*ComponentGetRequest) ProtoMessage() {}
 
 func (x *ComponentGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[41]
+	mi := &file_ward_state_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4287,7 +5029,7 @@ type ComponentFilter struct {
 
 func (x *ComponentFilter) Reset() {
 	*x = ComponentFilter{}
-	mi := &file_ward_state_proto_msgTypes[42]
+	mi := &file_ward_state_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4299,7 +5041,7 @@ func (x *ComponentFilter) String() string {
 func (*ComponentFilter) ProtoMessage() {}
 
 func (x *ComponentFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[42]
+	mi := &file_ward_state_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4359,7 +5101,7 @@ type ComponentListRequest struct {
 
 func (x *ComponentListRequest) Reset() {
 	*x = ComponentListRequest{}
-	mi := &file_ward_state_proto_msgTypes[43]
+	mi := &file_ward_state_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4371,7 +5113,7 @@ func (x *ComponentListRequest) String() string {
 func (*ComponentListRequest) ProtoMessage() {}
 
 func (x *ComponentListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[43]
+	mi := &file_ward_state_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4445,7 +5187,7 @@ type ComponentListResponse struct {
 
 func (x *ComponentListResponse) Reset() {
 	*x = ComponentListResponse{}
-	mi := &file_ward_state_proto_msgTypes[44]
+	mi := &file_ward_state_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4457,7 +5199,7 @@ func (x *ComponentListResponse) String() string {
 func (*ComponentListResponse) ProtoMessage() {}
 
 func (x *ComponentListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_state_proto_msgTypes[44]
+	mi := &file_ward_state_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4600,7 +5342,7 @@ const file_ward_state_proto_rawDesc = "" +
 	"\x05after\x18\x03 \x01(\tR\x05after\"L\n" +
 	"\x12SourceListResponse\x12\"\n" +
 	"\x05items\x18\x01 \x03(\v2\f.ward.SourceR\x05items\x12\x12\n" +
-	"\x04next\x18\x02 \x01(\tR\x04next\"\xcc\x01\n" +
+	"\x04next\x18\x02 \x01(\tR\x04next\"\xf8\x01\n" +
 	"\x04Rule\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x1a\n" +
@@ -4611,7 +5353,48 @@ const file_ward_state_proto_rawDesc = "" +
 	"definition\x18\x06 \x01(\tR\n" +
 	"definition\x12\x16\n" +
 	"\x06source\x18\a \x01(\tR\x06source\x12\x14\n" +
-	"\x05nodes\x18\b \x03(\tR\x05nodes\"\x19\n" +
+	"\x05nodes\x18\b \x03(\tR\x05nodes\x12*\n" +
+	"\bcriteria\x18\t \x01(\v2\x0e.ward.CriteriaR\bcriteria\"\x92\t\n" +
+	"\bCriteria\x12\x16\n" +
+	"\x06metric\x18\x01 \x01(\tR\x06metric\x12!\n" +
+	"\fmetric_match\x18\x02 \x01(\tR\vmetricMatch\x12\x0e\n" +
+	"\x02of\x18\x03 \x01(\tR\x02of\x121\n" +
+	"\x06window\x18\x04 \x01(\v2\x19.google.protobuf.DurationR\x06window\x12\x16\n" +
+	"\x06across\x18\x05 \x01(\tR\x06across\x12+\n" +
+	"\x06levels\x18\x06 \x03(\v2\x13.ward.CriteriaLevelR\x06levels\x12$\n" +
+	"\n" +
+	"normal_min\x18\a \x01(\x01B\x05\xaa\x01\x02\b\x01R\tnormalMin\x12$\n" +
+	"\n" +
+	"normal_max\x18\b \x01(\x01B\x05\xaa\x01\x02\b\x01R\tnormalMax\x12!\n" +
+	"\bdeadband\x18\t \x01(\x01B\x05\xaa\x01\x02\b\x01R\bdeadband\x127\n" +
+	"\x14relative_to_constant\x18\n" +
+	" \x01(\x01B\x05\xaa\x01\x02\b\x01R\x12relativeToConstant\x12,\n" +
+	"\x12relative_to_metric\x18\v \x01(\tR\x10relativeToMetric\x12\x1d\n" +
+	"\n" +
+	"state_from\x18\f \x01(\tR\tstateFrom\x12#\n" +
+	"\rnormal_states\x18\r \x03(\tR\fnormalStates\x12K\n" +
+	"\x0fabnormal_states\x18\x0e \x03(\v2\".ward.Criteria.AbnormalStatesEntryR\x0eabnormalStates\x12%\n" +
+	"\x0eother_severity\x18\x0f \x01(\tR\rotherSeverity\x12\x14\n" +
+	"\x05match\x18\x10 \x01(\tR\x05match\x12\x14\n" +
+	"\x05count\x18\x11 \x01(\x03R\x05count\x121\n" +
+	"\x06within\x18\x12 \x01(\v2\x19.google.protobuf.DurationR\x06within\x12\x18\n" +
+	"\arelease\x18\x13 \x01(\tR\arelease\x12>\n" +
+	"\rresolve_after\x18\x14 \x01(\v2\x19.google.protobuf.DurationR\fresolveAfter\x12<\n" +
+	"\factivate_for\x18\x15 \x01(\v2\x19.google.protobuf.DurationR\vactivateFor\x12:\n" +
+	"\vresolve_for\x18\x16 \x01(\v2\x19.google.protobuf.DurationR\n" +
+	"resolveFor\x12D\n" +
+	"\x10unobservable_for\x18\x17 \x01(\v2\x19.google.protobuf.DurationR\x0funobservableFor\x12@\n" +
+	"\x0eobservable_for\x18\x18 \x01(\v2\x19.google.protobuf.DurationR\robservableFor\x12\x12\n" +
+	"\x04when\x18\x19 \x01(\tR\x04when\x12#\n" +
+	"\rsuppress_when\x18\x1a \x01(\tR\fsuppressWhen\x1aA\n" +
+	"\x13AbnormalStatesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"y\n" +
+	"\rCriteriaLevel\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1a\n" +
+	"\bseverity\x18\x02 \x01(\tR\bseverity\x12\x1b\n" +
+	"\x05above\x18\x03 \x01(\x01B\x05\xaa\x01\x02\b\x01R\x05above\x12\x1b\n" +
+	"\x05below\x18\x04 \x01(\x01B\x05\xaa\x01\x02\b\x01R\x05below\"\x19\n" +
 	"\aRuleRef\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\"1\n" +
 	"\x0eRuleGetRequest\x12\x1f\n" +
@@ -4759,7 +5542,7 @@ const file_ward_state_proto_rawDesc = "" +
 	"\x03Get\x12\x19.ward.ComponentGetRequest\x1a\x0f.ward.Component\x12?\n" +
 	"\x04List\x12\x1a.ward.ComponentListRequest\x1a\x1b.ward.ComponentListResponseB\x1fZ\x18github.com/lesomnus/ward\x92\x03\x02\b\x02b\beditionsp\xe8\a"
 
-var file_ward_state_proto_msgTypes = make([]protoimpl.MessageInfo, 46)
+var file_ward_state_proto_msgTypes = make([]protoimpl.MessageInfo, 49)
 var file_ward_state_proto_goTypes = []any{
 	(*Condition)(nil),                         // 0: ward.Condition
 	(*ConditionRef)(nil),                      // 1: ward.ConditionRef
@@ -4779,124 +5562,137 @@ var file_ward_state_proto_goTypes = []any{
 	(*SourceListRequest)(nil),                 // 15: ward.SourceListRequest
 	(*SourceListResponse)(nil),                // 16: ward.SourceListResponse
 	(*Rule)(nil),                              // 17: ward.Rule
-	(*RuleRef)(nil),                           // 18: ward.RuleRef
-	(*RuleGetRequest)(nil),                    // 19: ward.RuleGetRequest
-	(*RuleFilter)(nil),                        // 20: ward.RuleFilter
-	(*RuleListRequest)(nil),                   // 21: ward.RuleListRequest
-	(*RuleListResponse)(nil),                  // 22: ward.RuleListResponse
-	(*Provider)(nil),                          // 23: ward.Provider
-	(*ProviderRef)(nil),                       // 24: ward.ProviderRef
-	(*ProviderGetRequest)(nil),                // 25: ward.ProviderGetRequest
-	(*ProviderListRequest)(nil),               // 26: ward.ProviderListRequest
-	(*ProviderListResponse)(nil),              // 27: ward.ProviderListResponse
-	(*Node)(nil),                              // 28: ward.Node
-	(*Canary)(nil),                            // 29: ward.Canary
-	(*Gap)(nil),                               // 30: ward.Gap
-	(*NodeRef)(nil),                           // 31: ward.NodeRef
-	(*NodeGetRequest)(nil),                    // 32: ward.NodeGetRequest
-	(*NodeListRequest)(nil),                   // 33: ward.NodeListRequest
-	(*NodeListResponse)(nil),                  // 34: ward.NodeListResponse
-	(*Status)(nil),                            // 35: ward.Status
-	(*Unmatched)(nil),                         // 36: ward.Unmatched
-	(*TypeViolation)(nil),                     // 37: ward.TypeViolation
-	(*StatusGetRequest)(nil),                  // 38: ward.StatusGetRequest
-	(*Component)(nil),                         // 39: ward.Component
-	(*ComponentRef)(nil),                      // 40: ward.ComponentRef
-	(*ComponentGetRequest)(nil),               // 41: ward.ComponentGetRequest
-	(*ComponentFilter)(nil),                   // 42: ward.ComponentFilter
-	(*ComponentListRequest)(nil),              // 43: ward.ComponentListRequest
-	(*ComponentListResponse)(nil),             // 44: ward.ComponentListResponse
-	nil,                                       // 45: ward.Component.CountsEntry
-	(*timestamppb.Timestamp)(nil),             // 46: google.protobuf.Timestamp
-	(*durationpb.Duration)(nil),               // 47: google.protobuf.Duration
+	(*Criteria)(nil),                          // 18: ward.Criteria
+	(*CriteriaLevel)(nil),                     // 19: ward.CriteriaLevel
+	(*RuleRef)(nil),                           // 20: ward.RuleRef
+	(*RuleGetRequest)(nil),                    // 21: ward.RuleGetRequest
+	(*RuleFilter)(nil),                        // 22: ward.RuleFilter
+	(*RuleListRequest)(nil),                   // 23: ward.RuleListRequest
+	(*RuleListResponse)(nil),                  // 24: ward.RuleListResponse
+	(*Provider)(nil),                          // 25: ward.Provider
+	(*ProviderRef)(nil),                       // 26: ward.ProviderRef
+	(*ProviderGetRequest)(nil),                // 27: ward.ProviderGetRequest
+	(*ProviderListRequest)(nil),               // 28: ward.ProviderListRequest
+	(*ProviderListResponse)(nil),              // 29: ward.ProviderListResponse
+	(*Node)(nil),                              // 30: ward.Node
+	(*Canary)(nil),                            // 31: ward.Canary
+	(*Gap)(nil),                               // 32: ward.Gap
+	(*NodeRef)(nil),                           // 33: ward.NodeRef
+	(*NodeGetRequest)(nil),                    // 34: ward.NodeGetRequest
+	(*NodeListRequest)(nil),                   // 35: ward.NodeListRequest
+	(*NodeListResponse)(nil),                  // 36: ward.NodeListResponse
+	(*Status)(nil),                            // 37: ward.Status
+	(*Unmatched)(nil),                         // 38: ward.Unmatched
+	(*TypeViolation)(nil),                     // 39: ward.TypeViolation
+	(*StatusGetRequest)(nil),                  // 40: ward.StatusGetRequest
+	(*Component)(nil),                         // 41: ward.Component
+	(*ComponentRef)(nil),                      // 42: ward.ComponentRef
+	(*ComponentGetRequest)(nil),               // 43: ward.ComponentGetRequest
+	(*ComponentFilter)(nil),                   // 44: ward.ComponentFilter
+	(*ComponentListRequest)(nil),              // 45: ward.ComponentListRequest
+	(*ComponentListResponse)(nil),             // 46: ward.ComponentListResponse
+	nil,                                       // 47: ward.Criteria.AbnormalStatesEntry
+	nil,                                       // 48: ward.Component.CountsEntry
+	(*timestamppb.Timestamp)(nil),             // 49: google.protobuf.Timestamp
+	(*durationpb.Duration)(nil),               // 50: google.protobuf.Duration
 }
 var file_ward_state_proto_depIdxs = []int32{
-	46, // 0: ward.Condition.date_unshelve:type_name -> google.protobuf.Timestamp
-	46, // 1: ward.Condition.date_changed:type_name -> google.protobuf.Timestamp
-	46, // 2: ward.Condition.date_evaluated:type_name -> google.protobuf.Timestamp
-	46, // 3: ward.Condition.date_signaled:type_name -> google.protobuf.Timestamp
-	46, // 4: ward.Condition.date_value_changed:type_name -> google.protobuf.Timestamp
+	49, // 0: ward.Condition.date_unshelve:type_name -> google.protobuf.Timestamp
+	49, // 1: ward.Condition.date_changed:type_name -> google.protobuf.Timestamp
+	49, // 2: ward.Condition.date_evaluated:type_name -> google.protobuf.Timestamp
+	49, // 3: ward.Condition.date_signaled:type_name -> google.protobuf.Timestamp
+	49, // 4: ward.Condition.date_value_changed:type_name -> google.protobuf.Timestamp
 	1,  // 5: ward.ConditionGetRequest.ref:type_name -> ward.ConditionRef
 	3,  // 6: ward.ConditionListRequest.filters:type_name -> ward.ConditionFilter
 	0,  // 7: ward.ConditionListResponse.items:type_name -> ward.Condition
 	1,  // 8: ward.ConditionShelveRequest.ref:type_name -> ward.ConditionRef
-	47, // 9: ward.ConditionShelveRequest.duration:type_name -> google.protobuf.Duration
+	50, // 9: ward.ConditionShelveRequest.duration:type_name -> google.protobuf.Duration
 	1,  // 10: ward.ConditionUnshelveRequest.ref:type_name -> ward.ConditionRef
 	1,  // 11: ward.ConditionRemoveFromServiceRequest.ref:type_name -> ward.ConditionRef
 	1,  // 12: ward.ConditionPlaceInServiceRequest.ref:type_name -> ward.ConditionRef
-	47, // 13: ward.Source.max_gap:type_name -> google.protobuf.Duration
+	50, // 13: ward.Source.max_gap:type_name -> google.protobuf.Duration
 	11, // 14: ward.Source.nodes:type_name -> ward.SourceNode
-	46, // 15: ward.SourceNode.date_signaled:type_name -> google.protobuf.Timestamp
-	46, // 16: ward.SourceNode.date_alive:type_name -> google.protobuf.Timestamp
-	46, // 17: ward.SourceNode.date_started:type_name -> google.protobuf.Timestamp
-	46, // 18: ward.SourceNode.date_restarted:type_name -> google.protobuf.Timestamp
+	49, // 15: ward.SourceNode.date_signaled:type_name -> google.protobuf.Timestamp
+	49, // 16: ward.SourceNode.date_alive:type_name -> google.protobuf.Timestamp
+	49, // 17: ward.SourceNode.date_started:type_name -> google.protobuf.Timestamp
+	49, // 18: ward.SourceNode.date_restarted:type_name -> google.protobuf.Timestamp
 	12, // 19: ward.SourceGetRequest.ref:type_name -> ward.SourceRef
 	14, // 20: ward.SourceListRequest.filters:type_name -> ward.SourceFilter
 	10, // 21: ward.SourceListResponse.items:type_name -> ward.Source
-	18, // 22: ward.RuleGetRequest.ref:type_name -> ward.RuleRef
-	20, // 23: ward.RuleListRequest.filters:type_name -> ward.RuleFilter
-	17, // 24: ward.RuleListResponse.items:type_name -> ward.Rule
-	46, // 25: ward.Provider.date_applied:type_name -> google.protobuf.Timestamp
-	46, // 26: ward.Provider.date_refused:type_name -> google.protobuf.Timestamp
-	24, // 27: ward.ProviderGetRequest.ref:type_name -> ward.ProviderRef
-	23, // 28: ward.ProviderListResponse.items:type_name -> ward.Provider
-	46, // 29: ward.Node.date_booted:type_name -> google.protobuf.Timestamp
-	29, // 30: ward.Node.canary:type_name -> ward.Canary
-	30, // 31: ward.Node.gaps:type_name -> ward.Gap
-	47, // 32: ward.Canary.rtt:type_name -> google.protobuf.Duration
-	46, // 33: ward.Canary.date_failed:type_name -> google.protobuf.Timestamp
-	46, // 34: ward.Gap.date_from:type_name -> google.protobuf.Timestamp
-	46, // 35: ward.Gap.date_to:type_name -> google.protobuf.Timestamp
-	31, // 36: ward.NodeGetRequest.ref:type_name -> ward.NodeRef
-	28, // 37: ward.NodeListResponse.items:type_name -> ward.Node
-	46, // 38: ward.Status.date_started:type_name -> google.protobuf.Timestamp
-	47, // 39: ward.Status.tick:type_name -> google.protobuf.Duration
-	36, // 40: ward.Status.unmatched:type_name -> ward.Unmatched
-	37, // 41: ward.Status.violations:type_name -> ward.TypeViolation
-	45, // 42: ward.Component.counts:type_name -> ward.Component.CountsEntry
-	0,  // 43: ward.Component.conditions:type_name -> ward.Condition
-	40, // 44: ward.ComponentGetRequest.ref:type_name -> ward.ComponentRef
-	42, // 45: ward.ComponentListRequest.filters:type_name -> ward.ComponentFilter
-	39, // 46: ward.ComponentListResponse.items:type_name -> ward.Component
-	2,  // 47: ward.ConditionService.Get:input_type -> ward.ConditionGetRequest
-	4,  // 48: ward.ConditionService.List:input_type -> ward.ConditionListRequest
-	6,  // 49: ward.ConditionService.Shelve:input_type -> ward.ConditionShelveRequest
-	7,  // 50: ward.ConditionService.Unshelve:input_type -> ward.ConditionUnshelveRequest
-	8,  // 51: ward.ConditionService.RemoveFromService:input_type -> ward.ConditionRemoveFromServiceRequest
-	9,  // 52: ward.ConditionService.PlaceInService:input_type -> ward.ConditionPlaceInServiceRequest
-	13, // 53: ward.SourceService.Get:input_type -> ward.SourceGetRequest
-	15, // 54: ward.SourceService.List:input_type -> ward.SourceListRequest
-	19, // 55: ward.RuleService.Get:input_type -> ward.RuleGetRequest
-	21, // 56: ward.RuleService.List:input_type -> ward.RuleListRequest
-	25, // 57: ward.ProviderService.Get:input_type -> ward.ProviderGetRequest
-	26, // 58: ward.ProviderService.List:input_type -> ward.ProviderListRequest
-	32, // 59: ward.NodeService.Get:input_type -> ward.NodeGetRequest
-	33, // 60: ward.NodeService.List:input_type -> ward.NodeListRequest
-	38, // 61: ward.StatusService.Get:input_type -> ward.StatusGetRequest
-	41, // 62: ward.ComponentService.Get:input_type -> ward.ComponentGetRequest
-	43, // 63: ward.ComponentService.List:input_type -> ward.ComponentListRequest
-	0,  // 64: ward.ConditionService.Get:output_type -> ward.Condition
-	5,  // 65: ward.ConditionService.List:output_type -> ward.ConditionListResponse
-	0,  // 66: ward.ConditionService.Shelve:output_type -> ward.Condition
-	0,  // 67: ward.ConditionService.Unshelve:output_type -> ward.Condition
-	0,  // 68: ward.ConditionService.RemoveFromService:output_type -> ward.Condition
-	0,  // 69: ward.ConditionService.PlaceInService:output_type -> ward.Condition
-	10, // 70: ward.SourceService.Get:output_type -> ward.Source
-	16, // 71: ward.SourceService.List:output_type -> ward.SourceListResponse
-	17, // 72: ward.RuleService.Get:output_type -> ward.Rule
-	22, // 73: ward.RuleService.List:output_type -> ward.RuleListResponse
-	23, // 74: ward.ProviderService.Get:output_type -> ward.Provider
-	27, // 75: ward.ProviderService.List:output_type -> ward.ProviderListResponse
-	28, // 76: ward.NodeService.Get:output_type -> ward.Node
-	34, // 77: ward.NodeService.List:output_type -> ward.NodeListResponse
-	35, // 78: ward.StatusService.Get:output_type -> ward.Status
-	39, // 79: ward.ComponentService.Get:output_type -> ward.Component
-	44, // 80: ward.ComponentService.List:output_type -> ward.ComponentListResponse
-	64, // [64:81] is the sub-list for method output_type
-	47, // [47:64] is the sub-list for method input_type
-	47, // [47:47] is the sub-list for extension type_name
-	47, // [47:47] is the sub-list for extension extendee
-	0,  // [0:47] is the sub-list for field type_name
+	18, // 22: ward.Rule.criteria:type_name -> ward.Criteria
+	50, // 23: ward.Criteria.window:type_name -> google.protobuf.Duration
+	19, // 24: ward.Criteria.levels:type_name -> ward.CriteriaLevel
+	47, // 25: ward.Criteria.abnormal_states:type_name -> ward.Criteria.AbnormalStatesEntry
+	50, // 26: ward.Criteria.within:type_name -> google.protobuf.Duration
+	50, // 27: ward.Criteria.resolve_after:type_name -> google.protobuf.Duration
+	50, // 28: ward.Criteria.activate_for:type_name -> google.protobuf.Duration
+	50, // 29: ward.Criteria.resolve_for:type_name -> google.protobuf.Duration
+	50, // 30: ward.Criteria.unobservable_for:type_name -> google.protobuf.Duration
+	50, // 31: ward.Criteria.observable_for:type_name -> google.protobuf.Duration
+	20, // 32: ward.RuleGetRequest.ref:type_name -> ward.RuleRef
+	22, // 33: ward.RuleListRequest.filters:type_name -> ward.RuleFilter
+	17, // 34: ward.RuleListResponse.items:type_name -> ward.Rule
+	49, // 35: ward.Provider.date_applied:type_name -> google.protobuf.Timestamp
+	49, // 36: ward.Provider.date_refused:type_name -> google.protobuf.Timestamp
+	26, // 37: ward.ProviderGetRequest.ref:type_name -> ward.ProviderRef
+	25, // 38: ward.ProviderListResponse.items:type_name -> ward.Provider
+	49, // 39: ward.Node.date_booted:type_name -> google.protobuf.Timestamp
+	31, // 40: ward.Node.canary:type_name -> ward.Canary
+	32, // 41: ward.Node.gaps:type_name -> ward.Gap
+	50, // 42: ward.Canary.rtt:type_name -> google.protobuf.Duration
+	49, // 43: ward.Canary.date_failed:type_name -> google.protobuf.Timestamp
+	49, // 44: ward.Gap.date_from:type_name -> google.protobuf.Timestamp
+	49, // 45: ward.Gap.date_to:type_name -> google.protobuf.Timestamp
+	33, // 46: ward.NodeGetRequest.ref:type_name -> ward.NodeRef
+	30, // 47: ward.NodeListResponse.items:type_name -> ward.Node
+	49, // 48: ward.Status.date_started:type_name -> google.protobuf.Timestamp
+	50, // 49: ward.Status.tick:type_name -> google.protobuf.Duration
+	38, // 50: ward.Status.unmatched:type_name -> ward.Unmatched
+	39, // 51: ward.Status.violations:type_name -> ward.TypeViolation
+	48, // 52: ward.Component.counts:type_name -> ward.Component.CountsEntry
+	0,  // 53: ward.Component.conditions:type_name -> ward.Condition
+	42, // 54: ward.ComponentGetRequest.ref:type_name -> ward.ComponentRef
+	44, // 55: ward.ComponentListRequest.filters:type_name -> ward.ComponentFilter
+	41, // 56: ward.ComponentListResponse.items:type_name -> ward.Component
+	2,  // 57: ward.ConditionService.Get:input_type -> ward.ConditionGetRequest
+	4,  // 58: ward.ConditionService.List:input_type -> ward.ConditionListRequest
+	6,  // 59: ward.ConditionService.Shelve:input_type -> ward.ConditionShelveRequest
+	7,  // 60: ward.ConditionService.Unshelve:input_type -> ward.ConditionUnshelveRequest
+	8,  // 61: ward.ConditionService.RemoveFromService:input_type -> ward.ConditionRemoveFromServiceRequest
+	9,  // 62: ward.ConditionService.PlaceInService:input_type -> ward.ConditionPlaceInServiceRequest
+	13, // 63: ward.SourceService.Get:input_type -> ward.SourceGetRequest
+	15, // 64: ward.SourceService.List:input_type -> ward.SourceListRequest
+	21, // 65: ward.RuleService.Get:input_type -> ward.RuleGetRequest
+	23, // 66: ward.RuleService.List:input_type -> ward.RuleListRequest
+	27, // 67: ward.ProviderService.Get:input_type -> ward.ProviderGetRequest
+	28, // 68: ward.ProviderService.List:input_type -> ward.ProviderListRequest
+	34, // 69: ward.NodeService.Get:input_type -> ward.NodeGetRequest
+	35, // 70: ward.NodeService.List:input_type -> ward.NodeListRequest
+	40, // 71: ward.StatusService.Get:input_type -> ward.StatusGetRequest
+	43, // 72: ward.ComponentService.Get:input_type -> ward.ComponentGetRequest
+	45, // 73: ward.ComponentService.List:input_type -> ward.ComponentListRequest
+	0,  // 74: ward.ConditionService.Get:output_type -> ward.Condition
+	5,  // 75: ward.ConditionService.List:output_type -> ward.ConditionListResponse
+	0,  // 76: ward.ConditionService.Shelve:output_type -> ward.Condition
+	0,  // 77: ward.ConditionService.Unshelve:output_type -> ward.Condition
+	0,  // 78: ward.ConditionService.RemoveFromService:output_type -> ward.Condition
+	0,  // 79: ward.ConditionService.PlaceInService:output_type -> ward.Condition
+	10, // 80: ward.SourceService.Get:output_type -> ward.Source
+	16, // 81: ward.SourceService.List:output_type -> ward.SourceListResponse
+	17, // 82: ward.RuleService.Get:output_type -> ward.Rule
+	24, // 83: ward.RuleService.List:output_type -> ward.RuleListResponse
+	25, // 84: ward.ProviderService.Get:output_type -> ward.Provider
+	29, // 85: ward.ProviderService.List:output_type -> ward.ProviderListResponse
+	30, // 86: ward.NodeService.Get:output_type -> ward.Node
+	36, // 87: ward.NodeService.List:output_type -> ward.NodeListResponse
+	37, // 88: ward.StatusService.Get:output_type -> ward.Status
+	41, // 89: ward.ComponentService.Get:output_type -> ward.Component
+	46, // 90: ward.ComponentService.List:output_type -> ward.ComponentListResponse
+	74, // [74:91] is the sub-list for method output_type
+	57, // [57:74] is the sub-list for method input_type
+	57, // [57:57] is the sub-list for extension type_name
+	57, // [57:57] is the sub-list for extension extendee
+	0,  // [0:57] is the sub-list for field type_name
 }
 
 func init() { file_ward_state_proto_init() }
@@ -4910,7 +5706,7 @@ func file_ward_state_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_ward_state_proto_rawDesc), len(file_ward_state_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   46,
+			NumMessages:   49,
 			NumExtensions: 0,
 			NumServices:   7,
 		},
