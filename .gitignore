@@ -1,5 +1,7 @@
 .gen/
 dist/
+# The dashboard built: committed, since a Collector distribution builds without npm.
+!dashboard/dist/
 node_modules/
 *.db
 *-checkpoints.pem

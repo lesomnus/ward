@@ -37,13 +37,34 @@ version of everything below.
 ## Regenerate after touching the schema
 
 ```sh
-go tool pd gen .          # messages, ent schema, servers, layers
-go tool pd gen --check .  # what CI runs: fails if anything moved
+go tool pd gen .               # messages, ent schema, servers, layers
+go tool pd gen --ts .          # and ts/gen, the dashboard's half (npm ci in ts/ first)
+go tool pd gen --check --ts .  # what CI runs: fails if anything moved
 ```
 
 A generated file that was not regenerated **compiles perfectly and is wrong**.
 If you edited anything under `proto/`, you are not done until `pd gen --check`
 exits 0.
+
+## The dashboard (`ts/`)
+
+A separate app on Ward's API, and nothing more: Ward has no code that knows it.
+Ward opens the API to a browser (`http: {addr, allow_web: true}`, payday's
+`web`) and lets the program that embeds it add routes (`cli.Instance.Web`); the
+ward exporter serves the page there when its `dashboard.enabled` says so.
+
+- It reads `ComponentService`, `ConditionService`, `RuleService`, `NodeService`
+  and `StatusService` through Connect clients, again every few seconds. Those
+  are the evaluation loop's state -- not payday entities, and with no Watch --
+  so payday's store has nothing to keep current for them.
+- What a rule is held to comes from `Rule.criteria` (`api/criteria.go`). The
+  page does not read the YAML `definition` for meaning: a second reading could
+  only disagree with Ward's.
+- How a Condition is shown follows `docs/conditions.md` (8, "대시보드가 읽는 법");
+  a change there is a change in `ts/src/verdict.ts`, and the other way round.
+- `npm run build` writes `dashboard/dist`, which is **committed**: a Collector
+  distribution builds the exporter from Go modules and has no npm. CI rebuilds
+  it and fails when the committed one differs.
 
 ```sh
 go tool pd doctor .       # what would go wrong, before it does
