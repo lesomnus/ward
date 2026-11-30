@@ -144,4 +144,6 @@ test('numbers and durations', () => {
 	expect(ms(90_000)).toBe('1분 30초')
 	expect(ms(7_200_000)).toBe('2시간')
 	expect(ms(250)).toBe('250ms')
+	expect(ms((682 * 3600 + 55 * 60 + 22) * 1000)).toBe('28일 10시간')
+	expect(ms(3_601_000)).toBe('1시간')
 })

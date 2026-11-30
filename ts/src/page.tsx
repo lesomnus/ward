@@ -112,12 +112,13 @@ function ComponentView(props: {
 		.filter(([, n]) => n > 0n)
 		.map(([state, n]) => `${STATES[state] ?? state} ${n}`)
 	return (
-		<details className="component" open={h.tone !== 'ok'}>
+		<details className="component" open>
 			<summary>
 				<Badge v={h} /> <strong>{c.name}</strong>
 				{counts.length > 0 && <span className="muted small"> {counts.join(' · ')}</span>}
 			</summary>
 			{c.conditions.length > 0 && <Conditions cs={c.conditions} rules={rules} now={now} />}
+			{c.conditions.length === 0 && children.length === 0 && <p className="muted small">속한 Condition이 없습니다.</p>}
 			{children.map((child) => (
 				<ComponentView key={child.name} c={child} byParent={byParent} rules={rules} now={now} />
 			))}
