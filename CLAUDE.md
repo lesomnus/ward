@@ -62,6 +62,13 @@ ward exporter serves the page there when its `dashboard.enabled` says so.
   only disagree with Ward's.
 - How a Condition is shown follows `docs/conditions.md` (8, "대시보드가 읽는 법");
   a change there is a change in `ts/src/verdict.ts`, and the other way round.
+- The page (`page.tsx`): a row of the nodes and a row of the parts to choose
+  from -- the Components under the one root (`model.ts`) -- then a section of
+  tiles for each Component that holds Conditions, a tile a Condition with its
+  name and verdict (`overview.tsx`). A tile opens the Condition's page
+  (`detail.tsx`); the sheet at the bottom gathers what is not normal
+  (`sheet.tsx`). Where the page is lives in the URL's fragment (`route.ts`), so
+  back and forward work and it runs under whatever path it is mounted at.
 - `npm run build` writes `dashboard/dist`, which is **committed**: a Collector
   distribution builds the exporter from Go modules and has no npm. CI rebuilds
   it and fails when the committed one differs.

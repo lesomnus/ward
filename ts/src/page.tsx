@@ -1,21 +1,30 @@
 /**
- * The page: what there is (the component tree), what each part is held to
- * (its rules' criteria), what it reads now (each Condition's value), and so
- * whether it is normal. It only reads; Ward asks nobody who they are yet, so
- * an operator's action has no place here until it does.
+ * The page. At the top, a row each: whether each node can be observed, and
+ * the parts to choose from. Under them, the overview -- a section of tiles for
+ * each part that holds Conditions, one tile a Condition with its name and its
+ * verdict (overview.tsx) -- or, once a tile is opened, that Condition's page:
+ * what is normal, what it reads now, and why (detail.tsx). The sheet at the
+ * bottom gathers whatever is not normal (sheet.tsx).
+ *
+ * It only reads; Ward asks nobody who they are yet, so an operator's action
+ * has no place here until it does.
  *
  * @module
  */
 
-import { isFieldSet } from '@bufbuild/protobuf'
-import { useCallback } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 
-import { ConditionSchema, type Component, type Condition, type Node, type Rule, type Status } from '../gen/ward/state_pb.js'
+import type { Node, Status } from '../gen/ward/state_pb.js'
 import { read, type Snapshot, type Ward } from './client.js'
-import { describe } from './criteria.js'
-import { ago, clock, num } from './format.js'
+import { Detail } from './detail.js'
+import { ago, clock } from './format.js'
+import { model, type Model } from './model.js'
+import { Overview } from './overview.js'
 import { usePoll } from './poll.js'
-import { flags, health, rank, verdict, type Verdict } from './verdict.js'
+import { href, useRoute, type Route } from './route.js'
+import { Sheet } from './sheet.js'
+import { Dot } from './ui.js'
+import { health, type Tone } from './verdict.js'
 
 /** How often the page reads Ward again, in ms. */
 const EVERY = 3000
@@ -23,223 +32,119 @@ const EVERY = 3000
 export function Page({ ward }: { ward: Ward }): React.ReactNode {
 	const load = useCallback((signal: AbortSignal) => read(ward, signal), [ward])
 	const { data, error } = usePoll(load, EVERY)
+	const route = useRoute()
+	useScroll(route)
 
 	if (data === undefined) {
 		return (
 			<main>
-				<header>
+				<header className="bar">
 					<h1>Ward</h1>
 				</header>
 				{error !== undefined ? <p className="error">Ward를 읽지 못했습니다: {String(error)}</p> : <p className="muted">읽는 중…</p>}
 			</main>
 		)
 	}
-	return <Dashboard s={data} error={error} />
+	return <Loaded s={data} error={error} route={route} />
 }
 
-function Dashboard({ s, error }: { s: Snapshot; error: unknown }): React.ReactNode {
-	const now = s.at
-	const names = new Set(s.components.map((c) => c.name))
-	const byParent = new Map<string, Component[]>()
-	for (const c of s.components) {
-		const parent = names.has(c.parent) ? c.parent : ''
-		byParent.set(parent, [...(byParent.get(parent) ?? []), c])
-	}
-	const held = new Set(s.components.flatMap((c) => c.conditions.map(id)))
-	const outside = s.conditions.filter((c) => !held.has(id(c)))
+function Loaded({ s, error, route }: { s: Snapshot; error: unknown; route: Route }): React.ReactNode {
+	const m = useMemo(() => model(s), [s])
+	const found = route.view === 'condition' ? m.find(route.rule, route.node, route.key) : undefined
+	// A part there is no Component for, from an old link, is every part.
+	const part = route.view === 'overview' ? (m.parts.some((p) => p.name === route.part) ? route.part : '') : (found?.part ?? '')
 
-	return (
-		<main>
-			<header>
-				<h1>Ward</h1>
-				<span className="muted">
-					{clock(now)}에 읽음 · {EVERY / 1000}초마다
-				</span>
-			</header>
-			{error !== undefined && <p className="error">마지막 읽기가 실패해 {clock(now)}의 내용을 보여 줍니다: {String(error)}</p>}
-
-			<Nodes nodes={s.nodes} now={now} />
-
-			<section>
-				<h2>구성요소</h2>
-				{(byParent.get('') ?? []).length === 0 ? (
-					<p className="muted">정의된 Component가 없습니다.</p>
-				) : (
-					sorted(byParent.get('') ?? []).map((c) => <ComponentView key={c.name} c={c} byParent={byParent} rules={s.rules} now={now} />)
-				)}
-			</section>
-
-			{outside.length > 0 && (
-				<section>
-					<h2>어느 구성요소에도 속하지 않은 Condition</h2>
-					<Conditions cs={outside} rules={s.rules} now={now} />
-				</section>
-			)}
-
-			<WardStatus status={s.status} now={now} />
-		</main>
-	)
-}
-
-/** id is a Condition's identity: (rule, node, key). */
-function id(c: Condition): string {
-	return `${c.rule}\u0000${c.node}\u0000${c.key}`
-}
-
-function sorted(cs: Component[]): Component[] {
-	return [...cs].sort((a, b) => a.name.localeCompare(b.name))
-}
-
-const STATES: Readonly<Record<string, string>> = {
-	active: '비정상',
-	pending: '주의',
-	stale: '모름',
-	cleared: '회복됨',
-	unobserved: '관측 안 됨',
-	inactive: '비활성',
-}
-
-function ComponentView(props: {
-	c: Component
-	byParent: ReadonlyMap<string, Component[]>
-	rules: ReadonlyMap<string, Rule>
-	now: Date
-}): React.ReactNode {
-	const { c, byParent, rules, now } = props
-	const h = health(c.health)
-	const children = sorted(byParent.get(c.name) ?? [])
-	const counts = Object.entries(c.counts)
-		.filter(([, n]) => n > 0n)
-		.map(([state, n]) => `${STATES[state] ?? state} ${n}`)
-	return (
-		<details className="component" open>
-			<summary>
-				<Badge v={h} /> <strong>{c.name}</strong>
-				{counts.length > 0 && <span className="muted small"> {counts.join(' · ')}</span>}
-			</summary>
-			{c.conditions.length > 0 && <Conditions cs={c.conditions} rules={rules} now={now} />}
-			{c.conditions.length === 0 && children.length === 0 && <p className="muted small">속한 Condition이 없습니다.</p>}
-			{children.map((child) => (
-				<ComponentView key={child.name} c={child} byParent={byParent} rules={rules} now={now} />
-			))}
-		</details>
-	)
-}
-
-function Conditions({ cs, rules, now }: { cs: readonly Condition[]; rules: ReadonlyMap<string, Rule>; now: Date }): React.ReactNode {
-	const ordered = [...cs].sort(
-		(a, b) => rank(a) - rank(b) || a.rule.localeCompare(b.rule) || a.key.localeCompare(b.key) || a.node.localeCompare(b.node),
-	)
-	return (
-		<table className="conditions">
-			<thead>
-				<tr>
-					<th>요소</th>
-					<th>정상 조건</th>
-					<th>현재 값</th>
-					<th>판정</th>
-				</tr>
-			</thead>
-			<tbody>
-				{ordered.map((c) => (
-					<ConditionRow key={id(c)} c={c} rule={rules.get(c.rule)} now={now} />
-				))}
-			</tbody>
-		</table>
-	)
-}
-
-function ConditionRow({ c, rule, now }: { c: Condition; rule: Rule | undefined; now: Date }): React.ReactNode {
-	const d = rule !== undefined ? describe(rule) : undefined
-	const v = verdict(c)
-	return (
-		<tr className={`tone-${v.tone}`}>
-			<td>
-				<div>
-					<strong>{c.rule}</strong>
-					{c.key !== '' && (
-						<>
-							{' '}
-							· <code>{c.key}</code>
-						</>
-					)}
-				</div>
-				<div className="muted small">
-					{c.node}
-					{c.source !== '' && ` · ${c.source}`}
-				</div>
-				{d !== undefined && <div className="muted small">{d.subject}</div>}
-				{rule !== undefined && rule.definition !== '' && (
-					<details className="definition">
-						<summary>정의</summary>
-						<pre>{rule.definition}</pre>
-					</details>
-				)}
-			</td>
-			<td>
-				{d !== undefined ? (
-					<>
-						<div className="normal">{d.normal}</div>
-						{d.details.length > 0 && (
-							<ul className="small muted">
-								{d.details.map((x) => (
-									<li key={x}>{x}</li>
-								))}
-							</ul>
-						)}
-					</>
-				) : (
-					<span className="muted">규칙 {c.rule}이 지금 정의에 없습니다</span>
-				)}
-			</td>
-			<td>
-				<Current c={c} now={now} />
-			</td>
-			<td>
-				<Badge v={v} />
-				{v.why !== '' && <div className="small muted">{v.why}</div>}
-				{flags(c).map((f) => (
-					<span key={f} className="flag">
-						{f}
-					</span>
-				))}
-			</td>
-		</tr>
-	)
-}
-
-/** What the rule judged last: the state a state rule read, or the value its levels were compared with. */
-function Current({ c, now }: { c: Condition; now: Date }): React.ReactNode {
-	const value = c.valueState !== '' ? c.valueState : isFieldSet(c, ConditionSchema.field.value) ? num(c.value) : ''
 	return (
 		<>
-			{value !== '' ? <div className="value">{value}</div> : <div className="muted">—</div>}
-			{c.dateEvaluated !== undefined && <div className="small muted">판정 {ago(c.dateEvaluated, now)}</div>}
-			{c.dateValueChanged !== undefined && <div className="small muted">{ago(c.dateValueChanged, now)}부터</div>}
-			{c.dateSignaled !== undefined && <div className="small muted">마지막 신호 {ago(c.dateSignaled, now)}</div>}
+			<div className="top">
+				<header className="bar">
+					<h1>Ward</h1>
+					{m.system !== undefined && (
+						<span className="system" title={health(m.system.health).label}>
+							<Dot tone={health(m.system.health).tone} />
+							{m.system.name}
+						</span>
+					)}
+					<span className="muted small">
+						{clock(s.at)}에 읽음 · {EVERY / 1000}초마다
+					</span>
+				</header>
+				<Nodes nodes={s.nodes} now={s.at} />
+				<Parts m={m} chosen={part} />
+			</div>
+			<main>
+				{error !== undefined && (
+					<p className="error">
+						마지막 읽기가 실패해 {clock(s.at)}의 내용을 보여 줍니다: {String(error)}
+					</p>
+				)}
+				{route.view === 'overview' ? <Overview m={m} part={part} /> : <Detail s={s} found={found} route={route} />}
+				{route.view === 'overview' && <WardStatus status={s.status} now={s.at} />}
+			</main>
+			<Sheet troubles={m.troubles} />
 		</>
 	)
 }
 
 function Nodes({ nodes, now }: { nodes: readonly Node[]; now: Date }): React.ReactNode {
 	return (
-		<section>
-			<h2>노드</h2>
-			{nodes.length === 0 ? (
-				<p className="muted">설정된 노드가 없습니다.</p>
-			) : (
-				<ul className="nodes">
-					{nodes.map((n) => (
-						<li key={n.name}>
-							<Badge v={n.observable ? { label: '관측 가능', tone: 'ok', why: '' } : { label: '관측 불가', tone: 'unknown', why: n.reason }} />{' '}
-							<strong>{n.name}</strong>
-							{!n.observable && n.reason !== '' && <span className="muted"> {n.reason}</span>}
-							{n.dateBooted !== undefined && <span className="muted small"> · 부팅 {ago(n.dateBooted, now)}</span>}
-						</li>
-					))}
-				</ul>
-			)}
-		</section>
+		<div className="row" role="list" aria-label="노드">
+			<span className="row-label">노드</span>
+			{nodes.length === 0 && <span className="muted small">설정된 노드가 없습니다</span>}
+			{nodes.map((n) => {
+				const tone = nodeTone(n)
+				const booted = n.dateBooted !== undefined ? `, 부팅 ${ago(n.dateBooted, now)}` : ''
+				return (
+					<span key={n.name} role="listitem" className="chip" title={n.observable ? `관측 가능${booted}` : `관측 불가: ${n.reason}`}>
+						<Dot tone={tone} />
+						{n.name}
+						{!n.observable && <span className="chip-note">{n.reason}</span>}
+					</span>
+				)
+			})}
+		</div>
+	)
+}
+
+/**
+ * A node Ward cannot observe is in trouble, unless Ward is only starting to
+ * look at it or seeing it come back.
+ */
+function nodeTone(n: Node): Tone {
+	if (n.observable) {
+		return 'ok'
+	}
+	return /starting|recovering/.test(n.reason) ? 'unknown' : 'bad'
+}
+
+function Parts({ m, chosen }: { m: Model; chosen: string }): React.ReactNode {
+	// The row scrolls sideways on a narrow screen; the part chosen stays in it.
+	const here = useRef<HTMLAnchorElement>(null)
+	useEffect(() => {
+		here.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+	}, [chosen])
+
+	return (
+		<nav className="row" aria-label="구성요소">
+			<span className="row-label">구성요소</span>
+			{m.parts.map((p) => {
+				const isChosen = p.name === chosen
+				return (
+					<a
+						key={p.name === '' ? '\u0000' : p.name}
+						ref={isChosen ? here : undefined}
+						className={`chip link${isChosen ? ' chosen' : ''}`}
+						href={href({ view: 'overview', part: p.name })}
+						aria-current={isChosen ? 'page' : undefined}
+						title={p.health.label}
+					>
+						<Dot tone={p.health.tone} />
+						{p.name === '' ? '전체' : p.name}
+						{p.troubled > 0 && <span className={`count tone-${p.health.tone === 'ok' ? 'unknown' : p.health.tone}`}>{p.troubled}</span>}
+					</a>
+				)
+			})}
+		</nav>
 	)
 }
 
@@ -259,10 +164,32 @@ function WardStatus({ status, now }: { status: Status; now: Date }): React.React
 	)
 }
 
-function Badge({ v }: { v: Verdict }): React.ReactNode {
-	return (
-		<span className={`badge tone-${v.tone}`} title={v.why}>
-			{v.label}
-		</span>
-	)
+/**
+ * useScroll puts a view back where it was scrolled to when it is shown again,
+ * and a view not seen yet at its top: a Condition's page opens at its title,
+ * and back from it, the overview is where it was left. The page reads again
+ * every few seconds, which redraws it, so the position is kept here rather
+ * than left to the browser.
+ */
+function useScroll(route: Route): void {
+	const key = href(route)
+	const at = useRef(new Map<string, number>())
+	const shown = useRef(key)
+
+	useEffect(() => {
+		window.history.scrollRestoration = 'manual'
+		const scrolled = (): void => {
+			at.current.set(shown.current, window.scrollY)
+		}
+		window.addEventListener('scroll', scrolled, { passive: true })
+		return () => window.removeEventListener('scroll', scrolled)
+	}, [])
+
+	useLayoutEffect(() => {
+		if (shown.current === key) {
+			return
+		}
+		shown.current = key
+		window.scrollTo(0, at.current.get(key) ?? 0)
+	}, [key])
 }
