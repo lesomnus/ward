@@ -8,8 +8,7 @@ server:
   addr: ":14319"
 http:
   # The same API for a browser: Connect and gRPC-Web, translated into the gRPC
-  # server. With Ward inside a Collector the dashboard is served here too
-  # (collector-ward.yaml); `ward serve` serves no page.
+  # server. Ward serves no page here.
   addr: ":14320"
   allow_web: true
 db:

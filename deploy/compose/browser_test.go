@@ -10,16 +10,13 @@ import (
 )
 
 // A browser reaches the same API on WARD_HTTP (localhost:14320) in either form
-// of the environment. With Ward inside a Collector the dashboard's page is
-// there too, which WARD_DASHBOARD=1 checks:
+// of the environment:
 //
-//	cd deploy/compose
-//	docker compose -f docker-compose.yaml -f docker-compose.collector.yaml up -d --build
-//	WARD_DASHBOARD=1 go test -tags e2e -count=1 -v -run TestBrowser ./deploy/compose/
+//	go test -tags e2e -count=1 -v -run TestBrowser ./deploy/compose/
 func TestBrowser(t *testing.T) {
 	base := "http://" + env("WARD_HTTP", "localhost:14320")
 
-	// What the dashboard reads: the component tree, and the rules with what
+	// What a dashboard reads: the component tree, and the rules with what
 	// each is held to.
 	components := connect(t, base, "ward.ComponentService/List")
 	if !strings.Contains(components, `"fleet"`) {
@@ -28,19 +25,6 @@ func TestBrowser(t *testing.T) {
 	rules := connect(t, base, "ward.RuleService/List")
 	if !strings.Contains(rules, `"criteria"`) || !strings.Contains(rules, `"normalMin"`) {
 		t.Errorf("the rules carry no criteria with a normal range:\n%.2000s", rules)
-	}
-
-	if env("WARD_DASHBOARD", "") == "" {
-		return
-	}
-	res, err := http.Get(base + "/")
-	if err != nil {
-		t.Fatalf("the page: %v", err)
-	}
-	body, _ := io.ReadAll(res.Body)
-	res.Body.Close()
-	if res.StatusCode != http.StatusOK || !strings.Contains(string(body), `<div id="root"></div>`) {
-		t.Fatalf("the page: %d\n%s", res.StatusCode, body)
 	}
 }
 

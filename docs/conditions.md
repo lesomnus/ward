@@ -889,9 +889,9 @@ Ward가 정의에서 읽어 낸 판정 기준이라, 대시보드가 YAML 정의
 `above`보다 크거나 `below`보다 작을 때 걸리므로, 정상 범위는 가장 낮은 `above` 이하이고
 가장 높은 `below` 이상이다.
 
-이 저장소의 대시보드(`ts/`)가 이렇게 그린다. Ward API만 읽는 별도 앱이다. ward exporter는
-`dashboard: {enabled: true}`이면 Ward의 http 리스너 `/`에서 이 앱을 서비스한다
-(`collector/README.md`).
+대시보드는 이 저장소에 없다. Ward API만 읽는 별도 앱이다. 브라우저는 Ward의 http 리스너
+(`http.addr`)에서 Connect나 gRPC-Web으로 이 API를 읽는다. ward exporter는 Collector 배포판이
+넘긴 페이지를 같은 리스너에서 API 옆에 서비스한다(`WithHandler`, `collector/README.md`).
 
 `date_signaled`는 마지막 신호 시각이다. 증거가 얼마나 최근인지 보일 때 쓴다.
 

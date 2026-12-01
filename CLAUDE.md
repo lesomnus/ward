@@ -37,41 +37,31 @@ version of everything below.
 ## Regenerate after touching the schema
 
 ```sh
-go tool pd gen .               # messages, ent schema, servers, layers
-go tool pd gen --ts .          # and ts/gen, the dashboard's half (npm ci in ts/ first)
-go tool pd gen --check --ts .  # what CI runs: fails if anything moved
+go tool pd gen .          # messages, ent schema, servers, layers
+go tool pd gen --check .  # what CI runs: fails if anything moved
 ```
 
 A generated file that was not regenerated **compiles perfectly and is wrong**.
 If you edited anything under `proto/`, you are not done until `pd gen --check`
 exits 0.
 
-## The dashboard (`ts/`)
+## A browser, and a page beside the API
 
-A separate app on Ward's API, and nothing more: Ward has no code that knows it.
-Ward opens the API to a browser (`http: {addr, allow_web: true}`, payday's
-`web`) and lets the program that embeds it add routes (`cli.Instance.Web`); the
-ward exporter serves the page there when its `dashboard.enabled` says so.
+Ward opens its API to a browser (`http: {addr, allow_web: true}`, payday's
+`web`) and serves no page: a dashboard is not in this repository. What one
+reads:
 
-- It reads `ComponentService`, `ConditionService`, `RuleService`, `NodeService`
-  and `StatusService` through Connect clients, again every few seconds. Those
-  are the evaluation loop's state -- not payday entities, and with no Watch --
-  so payday's store has nothing to keep current for them.
-- What a rule is held to comes from `Rule.criteria` (`api/criteria.go`). The
-  page does not read the YAML `definition` for meaning: a second reading could
-  only disagree with Ward's.
-- How a Condition is shown follows `docs/conditions.md` (8, "대시보드가 읽는 법");
-  a change there is a change in `ts/src/verdict.ts`, and the other way round.
-- The page (`page.tsx`): a row of the nodes and a row of the parts to choose
-  from -- the Components under the one root (`model.ts`) -- then a section of
-  tiles for each Component that holds Conditions, a tile a Condition with its
-  name and verdict (`overview.tsx`). A tile opens the Condition's page
-  (`detail.tsx`); the sheet at the bottom gathers what is not normal
-  (`sheet.tsx`). Where the page is lives in the URL's fragment (`route.ts`), so
-  back and forward work and it runs under whatever path it is mounted at.
-- `npm run build` writes `dashboard/dist`, which is **committed**: a Collector
-  distribution builds the exporter from Go modules and has no npm. CI rebuilds
-  it and fails when the committed one differs.
+- `ComponentService`, `ConditionService`, `RuleService`, `NodeService` and
+  `StatusService`. They are the evaluation loop's state -- not payday entities,
+  and with no Watch -- so a page reads them again every few seconds.
+- What a rule is held to: `Rule.criteria` (`api/criteria.go`), so that a page
+  never reads the YAML `definition` for meaning. A second reading could only
+  disagree with Ward's.
+- How a Condition reads: `docs/conditions.md` (8, "대시보드가 읽는 법").
+
+A program that embeds Ward adds routes beside the API (`cli.Instance.Web`); the
+ward exporter takes them from the distribution that builds it in
+(`wardexporter.WithHandler`).
 
 ```sh
 go tool pd doctor .       # what would go wrong, before it does

@@ -54,7 +54,6 @@ Collector starts. `deploy/compose/collector-ward.yaml` is a complete example.
 exporters:
   ward:
     queue_size: 4096        # hand-overs held before what comes next is dropped
-    dashboard: {enabled: true}             # the dashboard's page at / on ward.http
     ward:
       server: {addr: ":14319"}             # Ward's gRPC API
       http: {addr: ":14320", allow_web: true}   # the same API for a browser
@@ -93,9 +92,16 @@ service:
 - **The process.** Ward's API listens on `ward.server.addr`, and on
   `ward.http.addr` for a browser when that is written. The database at
   `ward.db.dsn` has to be writable. Ward logs through the Collector's logger.
-- **The dashboard.** A separate, read-only page on Ward's API (`ts/`, built into
-  the Go package `dashboard`). With `dashboard: {enabled: true}` the exporter
-  serves it at `/` on `ward.http.addr` from when Ward starts until it stops --
-  the same origin as the API it reads, so `ward.http` names no `origins` for it.
-  It needs `ward.http.addr` and `allow_web: true`; with an http address,
-  `enabled` is written either way.
+- **A page beside the API.** Ward serves no page. A distribution that builds
+  the exporter in can hand it what to serve on `ward.http.addr` beside the API,
+  a dashboard of its own say, from when Ward starts until it stops:
+
+  ```go
+  func NewFactory() exporter.Factory {
+  	return wardexporter.NewFactory(wardexporter.WithHandler("/", dashboard))
+  }
+  ```
+
+  A page served there reads the API from its own origin, so `ward.http` names
+  no `origins` for it; it needs `allow_web: true`. Routes that clash fail the
+  exporter's start, and with no `ward.http.addr` nothing of it is served.
