@@ -6,7 +6,7 @@ replace github.com/lesomnus/ward => ../..
 
 require (
 	github.com/lesomnus/otx v0.0.0-20261013182912-d2af55df512e
-	github.com/lesomnus/ward v0.0.0-20261201121939-ebd1856c3045
+	github.com/lesomnus/ward v0.0.0-20261201132227-04c731c9d6ff
 	github.com/lesomnus/xli/cfg v0.1.2
 	go.opentelemetry.io/collector/component v1.70.0
 	go.opentelemetry.io/collector/component/componenttest v0.164.0
