@@ -45,6 +45,24 @@ A generated file that was not regenerated **compiles perfectly and is wrong**.
 If you edited anything under `proto/`, you are not done until `pd gen --check`
 exits 0.
 
+## A browser, and a page beside the API
+
+Ward opens its API to a browser (`http: {addr, allow_web: true}`, payday's
+`web`) and serves no page: a dashboard is not in this repository. What one
+reads:
+
+- `ComponentService`, `ConditionService`, `RuleService`, `NodeService` and
+  `StatusService`. They are the evaluation loop's state -- not payday entities,
+  and with no Watch -- so a page reads them again every few seconds.
+- What a rule is held to: `Rule.criteria` (`api/criteria.go`), so that a page
+  never reads the YAML `definition` for meaning. A second reading could only
+  disagree with Ward's.
+- How a Condition reads: `docs/conditions.md` (8, "대시보드가 읽는 법").
+
+A program that embeds Ward adds routes beside the API (`cli.Instance.Web`); the
+ward exporter takes them from the distribution that builds it in
+(`wardexporter.WithHandler`).
+
 ```sh
 go tool pd doctor .       # what would go wrong, before it does
 ```

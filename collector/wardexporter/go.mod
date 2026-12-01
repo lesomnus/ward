@@ -6,7 +6,7 @@ replace github.com/lesomnus/ward => ../..
 
 require (
 	github.com/lesomnus/otx v0.0.0-20261013182912-d2af55df512e
-	github.com/lesomnus/ward v0.0.0-20261109082040-691674a24c34
+	github.com/lesomnus/ward v0.0.0-20261201121939-ebd1856c3045
 	github.com/lesomnus/xli/cfg v0.1.2
 	go.opentelemetry.io/collector/component v1.70.0
 	go.opentelemetry.io/collector/component/componenttest v0.164.0
@@ -23,6 +23,9 @@ require (
 	ariga.io/atlas v1.3.0 // indirect
 	cel.dev/cel-go v0.32.0 // indirect
 	cel.dev/expr v0.25.3 // indirect
+	connectrpc.com/connect v1.19.1 // indirect
+	connectrpc.com/cors v0.1.0 // indirect
+	connectrpc.com/vanguard v0.4.0 // indirect
 	filippo.io/age v1.3.2 // indirect
 	filippo.io/hpke v0.4.0 // indirect
 	github.com/agext/levenshtein v1.2.3 // indirect

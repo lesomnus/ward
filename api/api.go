@@ -256,6 +256,7 @@ func toRule(r *def.Rule) *app.Rule {
 		Id: r.ID, Kind: r.Kind, Provider: r.Provider, Revision: r.Revision,
 		Severity: r.Severity, Definition: string(b),
 		Source: r.Source, Nodes: r.Nodes,
+		Criteria: toCriteria(r),
 	}.Build()
 }
 

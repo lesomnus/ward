@@ -874,6 +874,25 @@ Condition 하나는 이렇게 그리면 된다.
 | `stale` | 모름. 마지막으로는 비정상이었다 |
 | `cleared` | 회복됐고 운영자의 reset을 기다린다 |
 
+정상인지와 함께 **무엇이 정상인지**를 보이려면 `RuleService` 규칙의 `criteria`를 읽는다.
+Ward가 정의에서 읽어 낸 판정 기준이라, 대시보드가 YAML 정의를 다시 해석하지 않아도 된다.
+
+| 규칙 | `criteria` | 표시 예 |
+| --- | --- | --- |
+| 메트릭, 단계 | `metric`, `of`, `window`, `across`, `levels`, `normal_min`·`normal_max`(경계 포함, 단계가 막지 않는 쪽은 없음), `deadband`, `relative_to_*` | "온도의 6초 마지막 값: 정상 ≤ 65, 지금 41" |
+| 메트릭, 상태 | `state_from`, `normal_states`, `abnormal_states`, `other_severity` | "ok, off 중 하나, 지금 ok" |
+| 로그 | `match`, `count`, `within`, `release`, `resolve_after` | "10초 안에 3번 미만" |
+| 노드 | `unobservable_for`, `observable_for` | "관측 가능" |
+| 조합 | `when` | "거짓: {all: [...]}" |
+
+`match`, `release`, `when`, `suppress_when`은 정의에 쓴 그대로 한 줄로 준다. 단계는 값이
+`above`보다 크거나 `below`보다 작을 때 걸리므로, 정상 범위는 가장 낮은 `above` 이하이고
+가장 높은 `below` 이상이다.
+
+대시보드는 이 저장소에 없다. Ward API만 읽는 별도 앱이다. 브라우저는 Ward의 http 리스너
+(`http.addr`)에서 Connect나 gRPC-Web으로 이 API를 읽는다. ward exporter는 Collector 배포판이
+넘긴 페이지를 같은 리스너에서 API 옆에 서비스한다(`WithHandler`, `collector/README.md`).
+
 `date_signaled`는 마지막 신호 시각이다. 증거가 얼마나 최근인지 보일 때 쓴다.
 
 `date_value_changed`는 읽은 것이 마지막으로 바뀐 시각이다. 상태 규칙은 읽은 상태를,

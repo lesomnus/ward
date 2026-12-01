@@ -49,6 +49,7 @@ services:
       - ward-state:/var/lib/ward
     ports:
       - "14319:14319" # gRPC API
+      - "14320:14320" # the API for a browser
       - "14317:14317" # OTLP/gRPC
       - "14318:14318" # OTLP/HTTP
     networks: [lan]

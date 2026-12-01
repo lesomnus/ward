@@ -19,6 +19,12 @@ exporters:
       server:
         # The gRPC API.
         addr: ":14319"
+      http:
+        # The same API for a browser: Connect and gRPC-Web, translated into the gRPC
+        # server. Ward serves no page here; a Collector distribution can
+        # (the ward exporter's WithHandler).
+        addr: ":14320"
+        allow_web: true
       db:
         driver: sqlite3
         # In the volume mounted at /var/lib/ward. WAL and synchronous(FULL): a

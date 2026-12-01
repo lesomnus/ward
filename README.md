@@ -25,7 +25,12 @@ A first prototype: everything but the Collector exporter adapter
   and out-of-service.
 - **Out**: Issues and their transitions in SQLite, the gRPC API below, the
   `Follow` change feed, and optionally Issue transitions and Ward's own metrics
-  over OTLP.
+  over OTLP. The same API answers a browser on `http.addr`: Connect and
+  gRPC-Web, translated into the gRPC server (payday's `web`).
+- **A dashboard** is not here. One reads that API: what there is (components),
+  what each part is held to (`Rule.criteria`), what it reads now, and so
+  whether it is normal. The ward exporter serves one beside the API when the
+  Collector distribution that builds it in hands it one (`WithHandler`).
 
 Nothing is authenticated: every RPC is open to every caller.
 
@@ -42,14 +47,16 @@ expects a Collector on this computer that names its node `local`.
 
 ## API
 
-gRPC on `:14319`, every service in package `ward`:
+gRPC on `:14319`, every service in package `ward`. With `http: {addr, allow_web:
+true}` a browser reaches the same services over Connect and gRPC-Web on that
+address -- the same handlers, behind the same interceptors.
 
 | Service | |
 | --- | --- |
 | `IssueService` | `Get`, `List` (by state, rule, node, attention), `Search` (by when it opened and closed); `Acknowledge`, `Comment`, `Reset` |
 | `IssueEventService` | `Get`, `List`; `Follow`, the change feed, from a cursor |
 | `ConditionService` | the current state of every (rule, node, key) -- normal ones too, with the value last judged -- and of the ones a Component expects before any signal of them (`unobserved`); `Shelve`, `Unshelve`, `RemoveFromService`, `PlaceInService` |
-| `SourceService`, `RuleService`, `ProviderService` | what is defined, by whom, and what each source is doing on each node |
+| `SourceService`, `RuleService`, `ProviderService` | what is defined, by whom, and what each source is doing on each node; a rule's `criteria` is what it judges and the values or states it calls normal, read out of its definition |
 | `NodeService` | whether each node is observable, and why not |
 | `StatusService` | Ward itself: receiver queue, late signals, records no rule reads, attributes of the wrong type, unknown hosts, silent sources |
 | `ComponentService` | the component tree: each component's health, the kinds of alarm that can open under it, and its Conditions -- an inventory, when its members name rule, node and Key |

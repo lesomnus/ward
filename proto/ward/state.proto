@@ -224,6 +224,98 @@ message Rule {
   // metric rule over host metrics. What produces the signals it judges.
   string source = 7;
   repeated string nodes = 8;
+
+  // What it judges and what it calls normal, read out of the definition: what
+  // a reader shows beside a Condition's value to say why it is normal or not,
+  // without interpreting the definition a second time.
+  Criteria criteria = 9;
+}
+
+// Criteria is what a rule judges, and the values or states it calls normal.
+// Which fields are set depends on the rule's kind. An expression -- a match,
+// release, when or suppress_when -- is as the definition writes it, on one
+// line.
+message Criteria {
+  // -- metric --
+
+  // The metric it reads and the series of it it selects, and how a window of
+  // them becomes the one value judged per Key: `of` (last, avg, min, max,
+  // rate, change, points or resets) over `window`, the series of one Key
+  // combined by `across`.
+  string metric = 1;
+  string metric_match = 2;
+  string of = 3;
+  google.protobuf.Duration window = 4;
+  string across = 5;
+
+  // A limit's levels, most severe first: the first a value is in is the
+  // Condition's level.
+  repeated CriteriaLevel levels = 6;
+
+  // The values no level holds for, which are normal:
+  // normal_min <= value <= normal_max. A side no level bounds is absent.
+  double normal_min = 7 [features.field_presence = EXPLICIT];
+  double normal_max = 8 [features.field_presence = EXPLICIT];
+
+  // How far back past a level's bound a value has to come to leave the level.
+  double deadband = 9 [features.field_presence = EXPLICIT];
+
+  // What the value is judged against, when not zero: the value is the
+  // metric's less this constant, or less this other metric of the same Key.
+  double relative_to_constant = 10 [features.field_presence = EXPLICIT];
+  string relative_to_metric = 11;
+
+  // A state rule: where the state is read ("value", or an attribute's name),
+  // the states that are normal, the abnormal ones with their severity, and the
+  // severity of any state not named.
+  string state_from = 12;
+  repeated string normal_states = 13;
+  map<string, string> abnormal_states = 14;
+  string other_severity = 15;
+
+  // -- log --
+
+  // The records it counts, and how many of them within how long make it
+  // active. It ends with a record matching release when one is written, and
+  // otherwise after resolve_after without one.
+  string match = 16;
+  int64 count = 17;
+  google.protobuf.Duration within = 18;
+  string release = 19;
+  google.protobuf.Duration resolve_after = 20;
+
+  // -- metric, composite --
+
+  // How long what makes it active has to hold first, and how long it has to
+  // be gone before it resolves.
+  google.protobuf.Duration activate_for = 21;
+  google.protobuf.Duration resolve_for = 22;
+
+  // -- node --
+
+  // How long the node has to be unobservable before it is active, and
+  // observable again before it resolves.
+  google.protobuf.Duration unobservable_for = 23;
+  google.protobuf.Duration observable_for = 24;
+
+  // -- composite --
+
+  // The expression over other rules' Conditions that makes it active.
+  string when = 25;
+
+  // -- every kind --
+
+  // What suppresses its Conditions, when written.
+  string suppress_when = 26;
+}
+
+// CriteriaLevel is one band of a limit. It holds while the value is above
+// `above` or below `below`: one of them, or both.
+message CriteriaLevel {
+  string name = 1;
+  string severity = 2;
+  double above = 3 [features.field_presence = EXPLICIT];
+  double below = 4 [features.field_presence = EXPLICIT];
 }
 
 message RuleRef {

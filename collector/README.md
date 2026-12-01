@@ -56,6 +56,7 @@ exporters:
     queue_size: 4096        # hand-overs held before what comes next is dropped
     ward:
       server: {addr: ":14319"}             # Ward's gRPC API
+      http: {addr: ":14320", allow_web: true}   # the same API for a browser
       db: {driver: sqlite3, dsn: "file:/var/lib/ward/ward.db?..."}
       watch: {broker: none}
       spin: {lease: local}
@@ -88,5 +89,19 @@ service:
     `match` reads it;
   - `host_metrics` with the `system` scraper gives Ward the boot time (`hostmetrics`,
     its older name, still loads as a deprecated alias).
-- **The process.** Ward's API listens on `ward.server.addr`. The database at
+- **The process.** Ward's API listens on `ward.server.addr`, and on
+  `ward.http.addr` for a browser when that is written. The database at
   `ward.db.dsn` has to be writable. Ward logs through the Collector's logger.
+- **A page beside the API.** Ward serves no page. A distribution that builds
+  the exporter in can hand it what to serve on `ward.http.addr` beside the API,
+  a dashboard of its own say, from when Ward starts until it stops:
+
+  ```go
+  func NewFactory() exporter.Factory {
+  	return wardexporter.NewFactory(wardexporter.WithHandler("/", dashboard))
+  }
+  ```
+
+  A page served there reads the API from its own origin, so `ward.http` names
+  no `origins` for it; it needs `allow_web: true`. Routes that clash fail the
+  exporter's start, and with no `ward.http.addr` nothing of it is served.
