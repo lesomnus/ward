@@ -3,7 +3,6 @@ package wardexporter
 import (
 	"errors"
 	"fmt"
-	"os"
 
 	"github.com/lesomnus/xli/cfg"
 	"gopkg.in/yaml.v3"
@@ -46,19 +45,12 @@ func (c *Config) load() (cmd.Config, error) {
 	if err != nil {
 		return cmd.Config{}, fmt.Errorf("ward: %w", err)
 	}
-	f, err := os.CreateTemp("", "ward-*.yaml")
+	path, release, err := blockFile(b)
 	if err != nil {
-		return cmd.Config{}, err
+		return cmd.Config{}, fmt.Errorf("ward: %w", err)
 	}
-	defer os.Remove(f.Name())
-	if _, err := f.Write(b); err != nil {
-		f.Close()
-		return cmd.Config{}, err
-	}
-	if err := f.Close(); err != nil {
-		return cmd.Config{}, err
-	}
-	s, err := cfg.NewFile[cmd.Config](f.Name()).Read()
+	defer release()
+	s, err := cfg.NewFile[cmd.Config](path).Read()
 	if err != nil {
 		return cmd.Config{}, fmt.Errorf("ward: %w", err)
 	}

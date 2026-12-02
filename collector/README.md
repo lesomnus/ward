@@ -91,7 +91,9 @@ service:
     its older name, still loads as a deprecated alias).
 - **The process.** Ward's API listens on `ward.server.addr`, and on
   `ward.http.addr` for a browser when that is written. The database at
-  `ward.db.dsn` has to be writable. Ward logs through the Collector's logger.
+  `ward.db.dsn` has to be writable, and is all Ward writes: on Linux it reads
+  its block from a memory file, so an image built `FROM scratch`, with no
+  `/tmp`, runs it. Ward logs through the Collector's logger.
 - **A page beside the API.** Ward serves no page. A distribution that builds
   the exporter in can hand it what to serve on `ward.http.addr` beside the API,
   a dashboard of its own say, from when Ward starts until it stops:
