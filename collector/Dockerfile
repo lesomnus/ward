@@ -7,7 +7,7 @@
 # ocb runs where the image is built and compiles the Collector for where it
 # runs, so another platform's image is a cross-compilation rather than an
 # emulated build.
-FROM --platform=$BUILDPLATFORM golang:1.27.3-bookworm AS build
+FROM --platform=$BUILDPLATFORM golang:1.27.5-bookworm AS build
 ARG TARGETOS TARGETARCH
 ENV CGO_ENABLED=0 GOTOOLCHAIN=local
 WORKDIR /src
