@@ -21,7 +21,7 @@ import (
 )
 
 // Seal refuses callers the generated writes of what only the evaluation loop
-// writes. Patch and Apply are already closed at the transport by payday; Add
+// writes. Patch is already closed at the transport by payday; Add
 // and Erase are refused here, because the generated Gate lets them through for
 // a global entity (ward#22).
 type Seal struct{ app.Overlay }

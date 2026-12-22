@@ -107,13 +107,18 @@ func (r *Running) Run(ctx context.Context, g *errgroup.Group) {
 }
 
 // serve runs f on l (gRPC) and h (a browser, when not nil), the sweeps under
-// lease and everything in r, until ctx is done or one of them fails.
+// lease and everything in r, until ctx is done or one of them fails. Told to
+// stop, it returns within cmd.ShutdownLimit.
 func serve(ctx context.Context, s *cmd.Server, r *Running, f *cmd.Front, l net.Listener, h net.Listener, lease spin.Lease) error {
-	g, ctx := errgroup.WithContext(ctx)
-	g.Go(func() error { return spin.Run(ctx, slices.Values(s.Spin), spin.WithLease(lease)) })
-	g.Go(func() error { return s.Serve(ctx, f, l, h) })
-	r.Run(ctx, g)
-	return g.Wait()
+	return cmd.Beside(ctx,
+		func(ctx context.Context) error {
+			g, ctx := errgroup.WithContext(ctx)
+			g.Go(func() error { return spin.Run(ctx, slices.Values(s.Spin), spin.WithLease(lease)) })
+			r.Run(ctx, g)
+			return g.Wait()
+		},
+		func(ctx context.Context) error { return s.Serve(ctx, f, l, h) },
+	)
 }
 
 // listen opens where f answers: c.Server for gRPC, and c.Http when f has a
@@ -164,7 +169,7 @@ func NewCmdServe(c *cmd.Config) *xli.Command {
 			if err != nil {
 				return err
 			}
-			defer s.Close()
+			defer s.CloseWithin(ctx)
 
 			if err := Migrate(ctx, s); err != nil {
 				return err

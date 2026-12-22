@@ -2,7 +2,15 @@ package cli_test
 
 import (
 	"context"
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"crypto/rand"
+	"crypto/tls"
+	"crypto/x509"
+	"encoding/pem"
+	"errors"
 	"io"
+	"math/big"
 	"net"
 	"net/http"
 	"os"
@@ -14,7 +22,9 @@ import (
 	"go.opentelemetry.io/collector/pdata/pcommon"
 	"go.opentelemetry.io/collector/pdata/plog"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/lesomnus/payday/config"
@@ -176,6 +186,113 @@ func TestStartServesABrowser(t *testing.T) {
 	if conn, err := net.DialTimeout("tcp", web, time.Second); err == nil {
 		conn.Close()
 		t.Error("the browser's listener is still open after shutdown")
+	}
+}
+
+// A Follow never ends on its own, and Ward stops all the same: what is open
+// when the grace is over is cut.
+func TestShutdownCutsAFollow(t *testing.T) {
+	ctx := context.Background()
+	c, addr := embedded(t, t.TempDir())
+	i, err := cli.Start(ctx, c, 16)
+	if err != nil {
+		t.Fatalf("start: %v", err)
+	}
+	conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	waitIssue(t, app.NewIssueServiceClient(conn), i, "app.error")
+
+	sctx, cancel := context.WithTimeout(ctx, cmd.ShutdownLimit+2*time.Second)
+	defer cancel()
+	follow, err := app.NewIssueEventServiceClient(conn).Follow(sctx, app.IssueEventFollowRequest_builder{}.Build())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := follow.Recv(); err != nil {
+		t.Fatalf("follow: %v", err)
+	}
+
+	if err := i.Shutdown(sctx); err != nil {
+		t.Errorf("shutdown with a Follow open: %v", err)
+	}
+	for err == nil {
+		_, err = follow.Recv()
+	}
+	if status.Code(err) == codes.DeadlineExceeded {
+		t.Errorf("the Follow was not cut: %v", err)
+	}
+}
+
+// server.tls holds the browser's listener as it holds the gRPC one.
+func TestStartServesABrowserOverTLS(t *testing.T) {
+	ctx := context.Background()
+	dir := t.TempDir()
+	c, _ := embedded(t, dir)
+
+	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	crt := &x509.Certificate{
+		SerialNumber: big.NewInt(1), NotBefore: time.Now().Add(-time.Hour), NotAfter: time.Now().Add(time.Hour),
+		IPAddresses: []net.IP{net.IPv4(127, 0, 0, 1)}, IsCA: true, BasicConstraintsValid: true,
+	}
+	der, err := x509.CreateCertificate(rand.Reader, crt, crt, key.Public(), key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pkcs8, err := x509.MarshalPKCS8PrivateKey(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	certPem := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: der})
+	crtFile, keyFile := filepath.Join(dir, "tls.crt"), filepath.Join(dir, "tls.key")
+	if err := errors.Join(
+		os.WriteFile(crtFile, certPem, 0o600),
+		os.WriteFile(keyFile, pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: pkcs8}), 0o600),
+	); err != nil {
+		t.Fatal(err)
+	}
+	if err := errors.Join(c.Server.Tls.Cert.SetFile(crtFile), c.Server.Tls.Key.SetFile(keyFile)); err != nil {
+		t.Fatal(err)
+	}
+	web := freeAddr(t)
+	c.Http = config.HttpConfig{Addr: web, AllowWeb: true}
+
+	i, err := cli.Start(ctx, c, 16)
+	if err != nil {
+		t.Fatalf("start: %v", err)
+	}
+	defer func() {
+		sctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+		defer cancel()
+		if err := i.Shutdown(sctx); err != nil {
+			t.Errorf("shutdown: %v", err)
+		}
+	}()
+	i.Web.HandleFunc("/hello", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("page")) })
+
+	roots := x509.NewCertPool()
+	roots.AppendCertsFromPEM(certPem)
+	client := &http.Client{Transport: &http.Transport{TLSClientConfig: &tls.Config{RootCAs: roots}}}
+	defer client.CloseIdleConnections()
+	res, err := client.Get("https://" + web + "/hello")
+	if err != nil {
+		t.Fatalf("over TLS: %v", err)
+	}
+	body, _ := io.ReadAll(res.Body)
+	res.Body.Close()
+	if res.StatusCode != http.StatusOK || string(body) != "page" {
+		t.Errorf("over TLS: %d %q", res.StatusCode, body)
+	}
+	if res, err := http.Get("http://" + web + "/hello"); err == nil {
+		res.Body.Close()
+		if res.StatusCode == http.StatusOK {
+			t.Error("the browser's listener serves plain text beside a certificate")
+		}
 	}
 }
 

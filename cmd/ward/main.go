@@ -12,13 +12,16 @@ import (
 	"fmt"
 	"os"
 	"os/signal"
+	"syscall"
 
 	"github.com/lesomnus/ward/cli"
 	"github.com/lesomnus/ward/cmd"
 )
 
 func main() {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	// Ctrl-C is the first; `docker stop` and every orchestrator send the second,
+	// which ends a process that does not take it where it stands.
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
 	var c cmd.Config
