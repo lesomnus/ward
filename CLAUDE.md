@@ -14,7 +14,7 @@ version of everything below.
   `proto/ext/ward/<file>_svc.ext.proto`, and are implemented in `layer.Ops`.
 - The stack is `Gate → Audit → Seal → Ops → Sink` (`cmd/serve.go`). `layer.Seal`
   refuses callers the generated writes of what only Ward writes; payday closes
-  `Patch` and `Apply` at the transport.
+  `Patch` at the transport.
 - Only the evaluation loop writes Ward's results: `engine.Tick`, one transaction
   per tick, through `Server.Sink`. Its context carries `engine.Mark`, and
   `engine.UnlessMarked` keeps those writes off payday's trail. A write made for a

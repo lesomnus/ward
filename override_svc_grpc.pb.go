@@ -22,7 +22,6 @@ const (
 	OverrideService_Add_FullMethodName   = "/ward.OverrideService/Add"
 	OverrideService_Get_FullMethodName   = "/ward.OverrideService/Get"
 	OverrideService_Patch_FullMethodName = "/ward.OverrideService/Patch"
-	OverrideService_Apply_FullMethodName = "/ward.OverrideService/Apply"
 	OverrideService_Erase_FullMethodName = "/ward.OverrideService/Erase"
 	OverrideService_List_FullMethodName  = "/ward.OverrideService/List"
 )
@@ -37,8 +36,6 @@ type OverrideServiceClient interface {
 	Get(ctx context.Context, in *OverrideGetRequest, opts ...grpc.CallOption) (*Override, error)
 	// Patch updates an existing Override
 	Patch(ctx context.Context, in *OverridePatchRequest, opts ...grpc.CallOption) (*Override, error)
-	// Apply applies a patch document to an existing Override
-	Apply(ctx context.Context, in *OverrideApplyRequest, opts ...grpc.CallOption) (*Override, error)
 	// Erase deletes a Override
 	Erase(ctx context.Context, in *OverrideRef, opts ...grpc.CallOption) (*OverrideEraseResponse, error)
 	// List reads Overrides a page at a time.
@@ -83,16 +80,6 @@ func (c *overrideServiceClient) Patch(ctx context.Context, in *OverridePatchRequ
 	return out, nil
 }
 
-func (c *overrideServiceClient) Apply(ctx context.Context, in *OverrideApplyRequest, opts ...grpc.CallOption) (*Override, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Override)
-	err := c.cc.Invoke(ctx, OverrideService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *overrideServiceClient) Erase(ctx context.Context, in *OverrideRef, opts ...grpc.CallOption) (*OverrideEraseResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(OverrideEraseResponse)
@@ -123,8 +110,6 @@ type OverrideServiceServer interface {
 	Get(context.Context, *OverrideGetRequest) (*Override, error)
 	// Patch updates an existing Override
 	Patch(context.Context, *OverridePatchRequest) (*Override, error)
-	// Apply applies a patch document to an existing Override
-	Apply(context.Context, *OverrideApplyRequest) (*Override, error)
 	// Erase deletes a Override
 	Erase(context.Context, *OverrideRef) (*OverrideEraseResponse, error)
 	// List reads Overrides a page at a time.
@@ -147,9 +132,6 @@ func (UnimplementedOverrideServiceServer) Get(context.Context, *OverrideGetReque
 }
 func (UnimplementedOverrideServiceServer) Patch(context.Context, *OverridePatchRequest) (*Override, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedOverrideServiceServer) Apply(context.Context, *OverrideApplyRequest) (*Override, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedOverrideServiceServer) Erase(context.Context, *OverrideRef) (*OverrideEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -232,24 +214,6 @@ func _OverrideService_Patch_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
-func _OverrideService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(OverrideApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(OverrideServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: OverrideService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(OverrideServiceServer).Apply(ctx, req.(*OverrideApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _OverrideService_Erase_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(OverrideRef)
 	if err := dec(in); err != nil {
@@ -304,10 +268,6 @@ var OverrideService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _OverrideService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _OverrideService_Apply_Handler,
 		},
 		{
 			MethodName: "Erase",

@@ -7,7 +7,7 @@
 package ward
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -1115,99 +1115,6 @@ func (b0 OverridePatchRequest_builder) Build() *OverridePatchRequest {
 	return m0
 }
 
-type OverrideApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *OverrideRef           `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *OverrideApplyRequest) Reset() {
-	*x = OverrideApplyRequest{}
-	mi := &file_ward_override_svc_g_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *OverrideApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*OverrideApplyRequest) ProtoMessage() {}
-
-func (x *OverrideApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_override_svc_g_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *OverrideApplyRequest) GetRef() *OverrideRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *OverrideApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *OverrideApplyRequest) SetRef(v *OverrideRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *OverrideApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *OverrideApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *OverrideApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *OverrideApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *OverrideApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type OverrideApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *OverrideRef
-	Patch *patchpb.Patch
-}
-
-func (b0 OverrideApplyRequest_builder) Build() *OverrideApplyRequest {
-	m0 := &OverrideApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type OverrideEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -1219,7 +1126,7 @@ type OverrideEraseResponse struct {
 
 func (x *OverrideEraseResponse) Reset() {
 	*x = OverrideEraseResponse{}
-	mi := &file_ward_override_svc_g_proto_msgTypes[6]
+	mi := &file_ward_override_svc_g_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1231,7 +1138,7 @@ func (x *OverrideEraseResponse) String() string {
 func (*OverrideEraseResponse) ProtoMessage() {}
 
 func (x *OverrideEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_override_svc_g_proto_msgTypes[6]
+	mi := &file_ward_override_svc_g_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1294,13 +1201,14 @@ type OverrideListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *OverrideSelect        `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *OverrideListRequest) Reset() {
 	*x = OverrideListRequest{}
-	mi := &file_ward_override_svc_g_proto_msgTypes[7]
+	mi := &file_ward_override_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1312,7 +1220,7 @@ func (x *OverrideListRequest) String() string {
 func (*OverrideListRequest) ProtoMessage() {}
 
 func (x *OverrideListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_override_svc_g_proto_msgTypes[7]
+	mi := &file_ward_override_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1353,6 +1261,13 @@ func (x *OverrideListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *OverrideListRequest) GetSelect() *OverrideSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *OverrideListRequest) SetFilters(v []*OverrideFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -1367,6 +1282,21 @@ func (x *OverrideListRequest) SetAfter(v string) {
 
 func (x *OverrideListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *OverrideListRequest) SetSelect(v *OverrideSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *OverrideListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *OverrideListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type OverrideListRequest_builder struct {
@@ -1389,6 +1319,15 @@ type OverrideListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *OverrideSelect
 }
 
 func (b0 OverrideListRequest_builder) Build() *OverrideListRequest {
@@ -1399,6 +1338,7 @@ func (b0 OverrideListRequest_builder) Build() *OverrideListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -1412,7 +1352,7 @@ type OverrideListResponse struct {
 
 func (x *OverrideListResponse) Reset() {
 	*x = OverrideListResponse{}
-	mi := &file_ward_override_svc_g_proto_msgTypes[8]
+	mi := &file_ward_override_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1424,7 +1364,7 @@ func (x *OverrideListResponse) String() string {
 func (*OverrideListResponse) ProtoMessage() {}
 
 func (x *OverrideListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_override_svc_g_proto_msgTypes[8]
+	mi := &file_ward_override_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1494,7 +1434,7 @@ type OverrideFilter struct {
 
 func (x *OverrideFilter) Reset() {
 	*x = OverrideFilter{}
-	mi := &file_ward_override_svc_g_proto_msgTypes[9]
+	mi := &file_ward_override_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1506,7 +1446,7 @@ func (x *OverrideFilter) String() string {
 func (*OverrideFilter) ProtoMessage() {}
 
 func (x *OverrideFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_override_svc_g_proto_msgTypes[9]
+	mi := &file_ward_override_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1589,9 +1529,9 @@ var File_ward_override_svc_g_proto protoreflect.FileDescriptor
 
 const file_ward_override_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x19ward/override_svc.g.proto\x12\x04ward\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x11patch/patch.proto\x1a\x13ward/override.proto\"\xaf\x02\n" +
-	"\x12OverrideAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12\x19\n" +
+	"\x19ward/override_svc.g.proto\x12\x04ward\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\x13ward/override.proto\"\xb7\x02\n" +
+	"\x12OverrideAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12\x19\n" +
 	"\x04rule\x18\b \x01(\tB\x05\xaa\x01\x02\b\x02R\x04rule\x12\x19\n" +
 	"\x04node\x18\t \x01(\tB\x05\xaa\x01\x02\b\x02R\x04node\x12\x17\n" +
 	"\x03key\x18\n" +
@@ -1602,9 +1542,9 @@ const file_ward_override_svc_g_proto_rawDesc = "" +
 	"\acomment\x18\x10 \x01(\tB\x05\xaa\x01\x02\b\x02R\acomment\"g\n" +
 	"\x12OverrideGetRequest\x12#\n" +
 	"\x03ref\x18\x01 \x01(\v2\x11.ward.OverrideRefR\x03ref\x12,\n" +
-	"\x06select\x18\x02 \x01(\v2\x14.ward.OverrideSelectR\x06select\"&\n" +
-	"\vOverrideRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x14.ward.OverrideSelectR\x06select\".\n" +
+	"\vOverrideRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\xf5\x01\n" +
 	"\x0eOverrideSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12\x12\n" +
@@ -1627,77 +1567,69 @@ const file_ward_override_svc_g_proto_rawDesc = "" +
 	"\x12date_unshelve_null\x18\x19 \x01(\bR\x10dateUnshelveNull\x12=\n" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
 	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\x12\x18\n" +
-	"\acomment\x18  \x01(\tR\acomment\"_\n" +
-	"\x14OverrideApplyRequest\x12#\n" +
-	"\x03ref\x18\x01 \x01(\v2\x11.ward.OverrideRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"/\n" +
+	"\acomment\x18  \x01(\tR\acomment\"/\n" +
 	"\x15OverrideEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\x9e\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xcc\x01\n" +
 	"\x13OverrideListRequest\x12.\n" +
 	"\afilters\x18\x01 \x03(\v2\x14.ward.OverrideFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"W\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12,\n" +
+	"\x06select\x18\x06 \x01(\v2\x14.ward.OverrideSelectR\x06select\"W\n" +
 	"\x14OverrideListResponse\x12$\n" +
 	"\x05items\x18\x01 \x03(\v2\x0e.ward.OverrideR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"I\n" +
 	"\x0eOverrideFilter\x12#\n" +
 	"\x03ref\x18\x01 \x01(\v2\x11.ward.OverrideRefR\x03ref\x12\x12\n" +
-	"\x04rule\x18\x02 \x01(\tR\x04rule2\xd5\x02\n" +
+	"\x04rule\x18\x02 \x01(\tR\x04rule2\xa0\x02\n" +
 	"\x0fOverrideService\x12/\n" +
 	"\x03Add\x12\x18.ward.OverrideAddRequest\x1a\x0e.ward.Override\x12/\n" +
 	"\x03Get\x12\x18.ward.OverrideGetRequest\x1a\x0e.ward.Override\x123\n" +
-	"\x05Patch\x12\x1a.ward.OverridePatchRequest\x1a\x0e.ward.Override\x123\n" +
-	"\x05Apply\x12\x1a.ward.OverrideApplyRequest\x1a\x0e.ward.Override\x127\n" +
+	"\x05Patch\x12\x1a.ward.OverridePatchRequest\x1a\x0e.ward.Override\x127\n" +
 	"\x05Erase\x12\x11.ward.OverrideRef\x1a\x1b.ward.OverrideEraseResponse\x12=\n" +
 	"\x04List\x12\x19.ward.OverrideListRequest\x1a\x1a.ward.OverrideListResponseB\x1aZ\x18github.com/lesomnus/wardb\beditionsp\xe8\a"
 
-var file_ward_override_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_ward_override_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_ward_override_svc_g_proto_goTypes = []any{
 	(*OverrideAddRequest)(nil),    // 0: ward.OverrideAddRequest
 	(*OverrideGetRequest)(nil),    // 1: ward.OverrideGetRequest
 	(*OverrideRef)(nil),           // 2: ward.OverrideRef
 	(*OverrideSelect)(nil),        // 3: ward.OverrideSelect
 	(*OverridePatchRequest)(nil),  // 4: ward.OverridePatchRequest
-	(*OverrideApplyRequest)(nil),  // 5: ward.OverrideApplyRequest
-	(*OverrideEraseResponse)(nil), // 6: ward.OverrideEraseResponse
-	(*OverrideListRequest)(nil),   // 7: ward.OverrideListRequest
-	(*OverrideListResponse)(nil),  // 8: ward.OverrideListResponse
-	(*OverrideFilter)(nil),        // 9: ward.OverrideFilter
-	(*timestamppb.Timestamp)(nil), // 10: google.protobuf.Timestamp
-	(*patchpb.Patch)(nil),         // 11: patch.Patch
-	(*Override)(nil),              // 12: ward.Override
+	(*OverrideEraseResponse)(nil), // 5: ward.OverrideEraseResponse
+	(*OverrideListRequest)(nil),   // 6: ward.OverrideListRequest
+	(*OverrideListResponse)(nil),  // 7: ward.OverrideListResponse
+	(*OverrideFilter)(nil),        // 8: ward.OverrideFilter
+	(*timestamppb.Timestamp)(nil), // 9: google.protobuf.Timestamp
+	(*Override)(nil),              // 10: ward.Override
 }
 var file_ward_override_svc_g_proto_depIdxs = []int32{
-	10, // 0: ward.OverrideAddRequest.date_unshelve:type_name -> google.protobuf.Timestamp
-	10, // 1: ward.OverrideAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	9,  // 0: ward.OverrideAddRequest.date_unshelve:type_name -> google.protobuf.Timestamp
+	9,  // 1: ward.OverrideAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	2,  // 2: ward.OverrideGetRequest.ref:type_name -> ward.OverrideRef
 	3,  // 3: ward.OverrideGetRequest.select:type_name -> ward.OverrideSelect
 	2,  // 4: ward.OverridePatchRequest.ref:type_name -> ward.OverrideRef
-	10, // 5: ward.OverridePatchRequest.date_unshelve:type_name -> google.protobuf.Timestamp
-	10, // 6: ward.OverridePatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	2,  // 7: ward.OverrideApplyRequest.ref:type_name -> ward.OverrideRef
-	11, // 8: ward.OverrideApplyRequest.patch:type_name -> patch.Patch
-	9,  // 9: ward.OverrideListRequest.filters:type_name -> ward.OverrideFilter
-	12, // 10: ward.OverrideListResponse.items:type_name -> ward.Override
-	2,  // 11: ward.OverrideFilter.ref:type_name -> ward.OverrideRef
-	0,  // 12: ward.OverrideService.Add:input_type -> ward.OverrideAddRequest
-	1,  // 13: ward.OverrideService.Get:input_type -> ward.OverrideGetRequest
-	4,  // 14: ward.OverrideService.Patch:input_type -> ward.OverridePatchRequest
-	5,  // 15: ward.OverrideService.Apply:input_type -> ward.OverrideApplyRequest
-	2,  // 16: ward.OverrideService.Erase:input_type -> ward.OverrideRef
-	7,  // 17: ward.OverrideService.List:input_type -> ward.OverrideListRequest
-	12, // 18: ward.OverrideService.Add:output_type -> ward.Override
-	12, // 19: ward.OverrideService.Get:output_type -> ward.Override
-	12, // 20: ward.OverrideService.Patch:output_type -> ward.Override
-	12, // 21: ward.OverrideService.Apply:output_type -> ward.Override
-	6,  // 22: ward.OverrideService.Erase:output_type -> ward.OverrideEraseResponse
-	8,  // 23: ward.OverrideService.List:output_type -> ward.OverrideListResponse
-	18, // [18:24] is the sub-list for method output_type
-	12, // [12:18] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	9,  // 5: ward.OverridePatchRequest.date_unshelve:type_name -> google.protobuf.Timestamp
+	9,  // 6: ward.OverridePatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	8,  // 7: ward.OverrideListRequest.filters:type_name -> ward.OverrideFilter
+	3,  // 8: ward.OverrideListRequest.select:type_name -> ward.OverrideSelect
+	10, // 9: ward.OverrideListResponse.items:type_name -> ward.Override
+	2,  // 10: ward.OverrideFilter.ref:type_name -> ward.OverrideRef
+	0,  // 11: ward.OverrideService.Add:input_type -> ward.OverrideAddRequest
+	1,  // 12: ward.OverrideService.Get:input_type -> ward.OverrideGetRequest
+	4,  // 13: ward.OverrideService.Patch:input_type -> ward.OverridePatchRequest
+	2,  // 14: ward.OverrideService.Erase:input_type -> ward.OverrideRef
+	6,  // 15: ward.OverrideService.List:input_type -> ward.OverrideListRequest
+	10, // 16: ward.OverrideService.Add:output_type -> ward.Override
+	10, // 17: ward.OverrideService.Get:output_type -> ward.Override
+	10, // 18: ward.OverrideService.Patch:output_type -> ward.Override
+	5,  // 19: ward.OverrideService.Erase:output_type -> ward.OverrideEraseResponse
+	7,  // 20: ward.OverrideService.List:output_type -> ward.OverrideListResponse
+	16, // [16:21] is the sub-list for method output_type
+	11, // [11:16] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_ward_override_svc_g_proto_init() }
@@ -1715,7 +1647,7 @@ func file_ward_override_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_ward_override_svc_g_proto_rawDesc), len(file_ward_override_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

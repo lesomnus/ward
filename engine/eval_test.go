@@ -720,6 +720,28 @@ func TestRestoreAndReplay(t *testing.T) {
 	}
 }
 
+// The Store keeps a time to the microsecond and a Collector's signals are finer:
+// the last signal, sent again after a restart, is later than the date_seen it
+// was stored as, and is still the one that was counted.
+func TestReplayOfAStoredTime(t *testing.T) {
+	h := newHarness(t, logRules)
+	h.live("n1", "det", t0.Add(-time.Hour), t0.Add(-10*s), t0.Add(60*s))
+	opened, seen := t0.Add(123*time.Nanosecond), t0.Add(2*s+456*time.Nanosecond)
+	h.ev.Restore([]Issue{{
+		ID: IssueID("det.fail", "n1", "front", opened), Rule: "det.fail", Source: "det", Node: "n1", Key: "front",
+		Severity: "error", State: StateActive, Count: 2,
+		DateOpened: opened.Truncate(time.Microsecond), DateSeen: seen.Truncate(time.Microsecond),
+	}})
+
+	h.signal("det.fail", "n1", "front", opened)
+	h.signal("det.fail", "n1", "front", seen)
+	h.run(t0.Add(30 * s))
+	h.expect("close det.fail/n1/front closed resolved.silence opened=0s closed=2s")
+	if n := h.out[0].Issue.Count; n != 2 {
+		t.Errorf("count %d after the replay, want 2", n)
+	}
+}
+
 // One restart is one reset; the run Ward saw first is not a reset at all.
 func TestResetsCountRestartsOnly(t *testing.T) {
 	h := newHarness(t, metricRules)

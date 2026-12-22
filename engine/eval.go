@@ -736,8 +736,9 @@ func (e *Evaluator) log(x logIn, hLog time.Time) {
 func (e *Evaluator) signal(c *cond, t time.Time) {
 	c.lastSignal = later(c.lastSignal, t)
 	if i := c.issue; i != nil && (i.State == StateActive || i.State == StateStale) {
-		if !c.replayedTo.IsZero() && !t.After(c.replayedTo) {
-			// Counted before Ward restarted; the Collector sent it again.
+		if !c.replayedTo.IsZero() && !t.Truncate(time.Microsecond).After(c.replayedTo) {
+			// Counted before Ward restarted; the Collector sent it again. The
+			// Store keeps a time to the microsecond, and the signal is finer.
 			return
 		}
 		if b, ok := e.boots[c.k.node].after(i.DateSeen); ok && !b.After(t) {

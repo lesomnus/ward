@@ -9,10 +9,7 @@ import (
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	ward "github.com/lesomnus/ward"
 	ent "github.com/lesomnus/ward/internal/ent"
-	issue "github.com/lesomnus/ward/internal/ent/issue"
-	issueevent "github.com/lesomnus/ward/internal/ent/issueevent"
 	predicate "github.com/lesomnus/ward/internal/ent/predicate"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -22,7 +19,13 @@ import (
 	codes "google.golang.org/grpc/codes"
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
+	time "time"
 	uuid "uuid"
+)
+
+import (
+	entIssue "github.com/lesomnus/ward/internal/ent/issue"
+	entIssueEvent "github.com/lesomnus/ward/internal/ent/issueevent"
 )
 
 type IssueServiceServer struct {
@@ -35,11 +38,14 @@ type IssueServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewIssueServiceServer(db *ent.Client, opts ...Option) ward.IssueServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return IssueServiceServer{Store: s.Store}
 }
@@ -71,7 +77,7 @@ func IssueNarrow(ctx context.Context, scope Scope, p predicate.Issue) (predicate
 	case 1:
 		return ps[0], nil
 	default:
-		return issue.And(ps...), nil
+		return entIssue.And(ps...), nil
 	}
 }
 
@@ -95,6 +101,26 @@ func (s IssueServiceServer) image(v *ward.Issue) *ward.Issue {
 	}
 	out := proto.Clone(v).(*ward.Issue)
 	return out
+}
+func (s IssueServiceServer) stamp(ctx context.Context, p predicate.Issue) (time.Time, error) {
+	q := s.Db.Issue.Query().Where(p).Select(entIssue.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -123,27 +149,27 @@ func (st IssueServiceServer) create(ctx context.Context, req *ward.IssueAddReque
 	q.SetSeverity(req.GetSeverity())
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
 	q.SetState(req.GetState())
 	q.SetLevel(req.GetLevel())
 	if req.HasDateOpened() {
-		q.SetDateOpened(req.GetDateOpened().AsTime())
+		q.SetDateOpened(written(req.GetDateOpened().AsTime()))
 	} else {
 		q.SetDateOpened(st.now())
 	}
 	if req.HasDateSeen() {
-		q.SetDateSeen(req.GetDateSeen().AsTime())
+		q.SetDateSeen(written(req.GetDateSeen().AsTime()))
 	} else {
 		q.SetDateSeen(st.now())
 	}
 	if req.HasDateCleared() {
-		q.SetDateCleared(req.GetDateCleared().AsTime())
+		q.SetDateCleared(written(req.GetDateCleared().AsTime()))
 	}
 	if req.HasDateClosed() {
-		q.SetDateClosed(req.GetDateClosed().AsTime())
+		q.SetDateClosed(written(req.GetDateClosed().AsTime()))
 	}
 	q.SetCloseReason(req.GetCloseReason())
 	q.SetCount(req.GetCount())
@@ -151,10 +177,10 @@ func (st IssueServiceServer) create(ctx context.Context, req *ward.IssueAddReque
 	q.SetAttention(req.GetAttention())
 	q.SetAcked(req.GetAcked())
 	if req.HasDateAcked() {
-		q.SetDateAcked(req.GetDateAcked().AsTime())
+		q.SetDateAcked(written(req.GetDateAcked().AsTime()))
 	}
 	if req.HasDateReset() {
-		q.SetDateReset(req.GetDateReset().AsTime())
+		q.SetDateReset(written(req.GetDateReset().AsTime()))
 	}
 	q.SetSuppressed(req.GetSuppressed())
 	q.SetShelved(req.GetShelved())
@@ -163,7 +189,10 @@ func (st IssueServiceServer) create(ctx context.Context, req *ward.IssueAddReque
 }
 
 func (s IssueServiceServer) Add(ctx context.Context, req *ward.IssueAddRequest) (*ward.Issue, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -178,7 +207,7 @@ func (s IssueServiceServer) Add(ctx context.Context, req *ward.IssueAddRequest) 
 	}
 
 	var stored *ent.Issue
-	if snapshotOptions(s.Rec, ward.IssueService_Add_FullMethodName).Value {
+	if s.images(ward.IssueService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -204,10 +233,11 @@ func (s IssueServiceServer) Add(ctx context.Context, req *ward.IssueAddRequest) 
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    ward.IssueService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "ward.Issue",
+		By:     ward.IssueService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -251,17 +281,15 @@ func (s issueAddRuled) Add(ctx context.Context, req *ward.IssueAddRequest) (*war
 }
 
 func (s IssueServiceServer) Get(ctx context.Context, req *ward.IssueGetRequest) (*ward.Issue, error) {
-	p, err := IssuePick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := IssuePickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
 
 	q := s.Db.Issue.Query().Where(p)
-	IssueSelectInit(q, req.GetSelect())
+	if err := IssueSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -274,105 +302,116 @@ func (s IssueServiceServer) Get(ctx context.Context, req *ward.IssueGetRequest) 
 }
 
 func selectIssueKey(q *ent.IssueQuery) {
-	q.Select(issue.FieldId)
+	q.Select(entIssue.FieldId)
 }
 
 func IssueSelectedFields(m *ward.IssueSelect) []string {
 	if m.GetAll() {
-		return issue.Columns
+		return entIssue.Columns
 	}
 
-	vs := make([]string, 0, len(issue.Columns))
+	vs := make([]string, 0, len(entIssue.Columns))
 	{
-		vs = append(vs, issue.FieldId)
+		vs = append(vs, entIssue.FieldId)
 	}
 	if m.GetRule() {
-		vs = append(vs, issue.FieldRule)
+		vs = append(vs, entIssue.FieldRule)
 	}
 	if m.GetSource() {
-		vs = append(vs, issue.FieldSource)
+		vs = append(vs, entIssue.FieldSource)
 	}
 	if m.GetNode() {
-		vs = append(vs, issue.FieldNode)
+		vs = append(vs, entIssue.FieldNode)
 	}
 	if m.GetKey() {
-		vs = append(vs, issue.FieldKey)
+		vs = append(vs, entIssue.FieldKey)
 	}
 	if m.GetSeverity() {
-		vs = append(vs, issue.FieldSeverity)
+		vs = append(vs, entIssue.FieldSeverity)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, issue.FieldDateUpdated)
+		vs = append(vs, entIssue.FieldDateUpdated)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, issue.FieldDateCreated)
+		vs = append(vs, entIssue.FieldDateCreated)
 	}
 	if m.GetState() {
-		vs = append(vs, issue.FieldState)
+		vs = append(vs, entIssue.FieldState)
 	}
 	if m.GetLevel() {
-		vs = append(vs, issue.FieldLevel)
+		vs = append(vs, entIssue.FieldLevel)
 	}
 	if m.GetDateOpened() {
-		vs = append(vs, issue.FieldDateOpened)
+		vs = append(vs, entIssue.FieldDateOpened)
 	}
 	if m.GetDateSeen() {
-		vs = append(vs, issue.FieldDateSeen)
+		vs = append(vs, entIssue.FieldDateSeen)
 	}
 	if m.GetDateCleared() {
-		vs = append(vs, issue.FieldDateCleared)
+		vs = append(vs, entIssue.FieldDateCleared)
 	}
 	if m.GetDateClosed() {
-		vs = append(vs, issue.FieldDateClosed)
+		vs = append(vs, entIssue.FieldDateClosed)
 	}
 	if m.GetCloseReason() {
-		vs = append(vs, issue.FieldCloseReason)
+		vs = append(vs, entIssue.FieldCloseReason)
 	}
 	if m.GetCount() {
-		vs = append(vs, issue.FieldCount)
+		vs = append(vs, entIssue.FieldCount)
 	}
 	if m.GetRestarts() {
-		vs = append(vs, issue.FieldRestarts)
+		vs = append(vs, entIssue.FieldRestarts)
 	}
 	if m.GetAttention() {
-		vs = append(vs, issue.FieldAttention)
+		vs = append(vs, entIssue.FieldAttention)
 	}
 	if m.GetAcked() {
-		vs = append(vs, issue.FieldAcked)
+		vs = append(vs, entIssue.FieldAcked)
 	}
 	if m.GetDateAcked() {
-		vs = append(vs, issue.FieldDateAcked)
+		vs = append(vs, entIssue.FieldDateAcked)
 	}
 	if m.GetDateReset() {
-		vs = append(vs, issue.FieldDateReset)
+		vs = append(vs, entIssue.FieldDateReset)
 	}
 	if m.GetSuppressed() {
-		vs = append(vs, issue.FieldSuppressed)
+		vs = append(vs, entIssue.FieldSuppressed)
 	}
 	if m.GetShelved() {
-		vs = append(vs, issue.FieldShelved)
+		vs = append(vs, entIssue.FieldShelved)
 	}
 	if m.GetOutOfService() {
-		vs = append(vs, issue.FieldOutOfService)
+		vs = append(vs, entIssue.FieldOutOfService)
 	}
 
 	return vs
 }
 
-func IssueSelect(q *ent.IssueQuery, m *ward.IssueSelect) {
+// IssueSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func IssueSelect(ctx context.Context, scope Scope, q *ent.IssueQuery, m *ward.IssueSelect) error {
 	if !m.GetAll() {
 		fields := IssueSelectedFields(m)
 		q.Select(fields...)
 	}
+	return nil
 }
 
-func IssueSelectInit(q *ent.IssueQuery, m *ward.IssueSelect) {
+// IssueSelectInit is [IssueSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func IssueSelectInit(ctx context.Context, scope Scope, q *ent.IssueQuery, m *ward.IssueSelect) error {
 	if m != nil {
-		IssueSelect(q, m)
+		return IssueSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s IssueServiceServer) Patch(ctx context.Context, req *ward.IssuePatchRequest) (*ward.Issue, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(issueOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -419,13 +458,25 @@ func IssueGetKey(ctx context.Context, db *ent.Client, ref *ward.IssueRef) (uuid.
 var issueOrmEntity = ormpatch.MustEntityOf(ward.File_ward_issue_proto, "Issue")
 
 var issuePatchColumns = entpatch.Columns{
-	1: issue.FieldId, 8: issue.FieldRule, 9: issue.FieldSource, 10: issue.FieldNode, 11: issue.FieldKey, 12: issue.FieldSeverity, 13: issue.FieldDateUpdated, 15: issue.FieldDateCreated, 16: issue.FieldState, 17: issue.FieldLevel, 18: issue.FieldDateOpened, 19: issue.FieldDateSeen, 20: issue.FieldDateCleared, 21: issue.FieldDateClosed, 22: issue.FieldCloseReason, 23: issue.FieldCount, 24: issue.FieldRestarts, 25: issue.FieldAttention, 26: issue.FieldAcked, 27: issue.FieldDateAcked, 28: issue.FieldDateReset, 29: issue.FieldSuppressed, 30: issue.FieldShelved, 31: issue.FieldOutOfService}
+	1: entIssue.FieldId, 8: entIssue.FieldRule, 9: entIssue.FieldSource, 10: entIssue.FieldNode, 11: entIssue.FieldKey, 12: entIssue.FieldSeverity, 13: entIssue.FieldDateUpdated, 15: entIssue.FieldDateCreated, 16: entIssue.FieldState, 17: entIssue.FieldLevel, 18: entIssue.FieldDateOpened, 19: entIssue.FieldDateSeen, 20: entIssue.FieldDateCleared, 21: entIssue.FieldDateClosed, 22: entIssue.FieldCloseReason, 23: entIssue.FieldCount, 24: entIssue.FieldRestarts, 25: entIssue.FieldAttention, 26: entIssue.FieldAcked, 27: entIssue.FieldDateAcked, 28: entIssue.FieldDateReset, 29: entIssue.FieldSuppressed, 30: entIssue.FieldShelved, 31: entIssue.FieldOutOfService}
 
-func (s IssueServiceServer) Apply(ctx context.Context, req *ward.IssueApplyRequest) (*ward.Issue, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
+func (s IssueServiceServer) key(ctx context.Context, db *ent.Client, ref *ward.IssueRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return IssueGetKey(ctx, db, ref)
 	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), ward.IssueService_Apply_FullMethodName)
+	var z uuid.UUID
+	p, err := IssuePickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Issue.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Issue not found")
+		}
+		return z, err
+	}
+	return v, nil
 }
 
 func (s IssueServiceServer) apply(ctx context.Context, ref *ward.IssueRef, doc *patchpb.Patch, by string) (*ward.Issue, error) {
@@ -439,6 +490,14 @@ func (s IssueServiceServer) apply(ctx context.Context, ref *ward.IssueRef, doc *
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 13, 15, 18, 19, 20, 21, 27, 28:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, issuePatchColumns, s.Db.Dialect())
@@ -449,7 +508,7 @@ func (s IssueServiceServer) apply(ctx context.Context, ref *ward.IssueRef, doc *
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -458,19 +517,19 @@ func (s IssueServiceServer) apply(ctx context.Context, ref *ward.IssueRef, doc *
 	st := s
 	st.Db = tx.Db
 
-	k, err := IssueGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
 	at := &ward.IssueRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, issue.IdEQ(k))
+	p, err := s.narrow(ctx, entIssue.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
 
 	var previous *ward.Issue
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -505,7 +564,11 @@ func (s IssueServiceServer) apply(ctx context.Context, ref *ward.IssueRef, doc *
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -539,7 +602,8 @@ func (s IssueServiceServer) apply(ctx context.Context, ref *ward.IssueRef, doc *
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "ward.Issue",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -556,16 +620,15 @@ func (s IssueServiceServer) apply(ctx context.Context, ref *ward.IssueRef, doc *
 }
 
 func (s IssueServiceServer) Erase(ctx context.Context, req *ward.IssueRef) (*ward.IssueEraseResponse, error) {
-	p, err := IssuePick(req)
-	if err != nil {
-		return nil, err
+	if s.admission != nil {
+		ctx = request(ctx, req)
 	}
-	p, err = s.narrow(ctx, p)
+	p, err := IssuePickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -576,14 +639,14 @@ func (s IssueServiceServer) Erase(ctx context.Context, req *ward.IssueRef) (*war
 
 	var k any
 	var previous *ward.Issue
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, ward.IssueService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(ward.IssueService_Erase_FullMethodName)
 		var v *ent.Issue
 		var err error
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.Issue.Query().Where(p).Select(issue.FieldId).Only(ctx)
+			v, err = st.Db.Issue.Query().Where(p).Select(entIssue.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -596,16 +659,20 @@ func (s IssueServiceServer) Erase(ctx context.Context, req *ward.IssueRef) (*war
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = issue.And(p, issue.IdEQ(v.Id))
+		p = entIssue.And(p, entIssue.IdEQ(v.Id))
 	}
 
 	tx.Writing()
 	n, err := st.Db.Issue.Delete().Where(p).Exec(ctx)
 	if err != nil {
+		if err, ok := err.(*ent.ConstraintError); ok && sqlgraph.IsForeignKeyConstraintError(err) {
+			return nil, status.Error(codes.FailedPrecondition, "Issue is still named by another row and cannot be erased")
+		}
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "ward.Issue",
 			By:       ward.IssueService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,
@@ -628,13 +695,25 @@ func IssuePick(req *ward.IssueRef) (predicate.Issue, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return issue.IdEQ(v), nil
+			return entIssue.IdEQ(v), nil
 		}
 	case ward.IssueRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Issue")
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// IssuePickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Issue is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func IssuePickWithin(ctx context.Context, scope Scope, req *ward.IssueRef) (predicate.Issue, error) {
+	p, err := IssuePick(req)
+	if err != nil {
+		return nil, err
+	}
+	return IssueNarrow(ctx, scope, p)
 }
 
 type IssueEventServiceServer struct {
@@ -647,11 +726,14 @@ type IssueEventServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewIssueEventServiceServer(db *ent.Client, opts ...Option) ward.IssueEventServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return IssueEventServiceServer{Store: s.Store}
 }
@@ -683,7 +765,7 @@ func IssueEventNarrow(ctx context.Context, scope Scope, p predicate.IssueEvent) 
 	case 1:
 		return ps[0], nil
 	default:
-		return issueevent.And(ps...), nil
+		return entIssueEvent.And(ps...), nil
 	}
 }
 
@@ -732,13 +814,13 @@ func (st IssueEventServiceServer) create(ctx context.Context, req *ward.IssueEve
 	q.SetIssueId(req.GetIssueId())
 	q.SetEvent(req.GetEvent())
 	if req.HasDateOccurred() {
-		q.SetDateOccurred(req.GetDateOccurred().AsTime())
+		q.SetDateOccurred(written(req.GetDateOccurred().AsTime()))
 	} else {
 		q.SetDateOccurred(st.now())
 	}
 	q.SetComment(req.GetComment())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -750,17 +832,17 @@ func (st IssueEventServiceServer) create(ctx context.Context, req *ward.IssueEve
 	q.SetLevel(req.GetLevel())
 	q.SetState(req.GetState())
 	if req.HasDateOpened() {
-		q.SetDateOpened(req.GetDateOpened().AsTime())
+		q.SetDateOpened(written(req.GetDateOpened().AsTime()))
 	} else {
 		q.SetDateOpened(st.now())
 	}
 	if req.HasDateSeen() {
-		q.SetDateSeen(req.GetDateSeen().AsTime())
+		q.SetDateSeen(written(req.GetDateSeen().AsTime()))
 	} else {
 		q.SetDateSeen(st.now())
 	}
 	if req.HasDateClosed() {
-		q.SetDateClosed(req.GetDateClosed().AsTime())
+		q.SetDateClosed(written(req.GetDateClosed().AsTime()))
 	}
 	q.SetCloseReason(req.GetCloseReason())
 	q.SetCount(req.GetCount())
@@ -774,7 +856,10 @@ func (st IssueEventServiceServer) create(ctx context.Context, req *ward.IssueEve
 }
 
 func (s IssueEventServiceServer) Add(ctx context.Context, req *ward.IssueEventAddRequest) (*ward.IssueEvent, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -789,7 +874,7 @@ func (s IssueEventServiceServer) Add(ctx context.Context, req *ward.IssueEventAd
 	}
 
 	var stored *ent.IssueEvent
-	if snapshotOptions(s.Rec, ward.IssueEventService_Add_FullMethodName).Value {
+	if s.images(ward.IssueEventService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -815,10 +900,11 @@ func (s IssueEventServiceServer) Add(ctx context.Context, req *ward.IssueEventAd
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    ward.IssueEventService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "ward.IssueEvent",
+		By:     ward.IssueEventService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -862,17 +948,15 @@ func (s issueEventAddRuled) Add(ctx context.Context, req *ward.IssueEventAddRequ
 }
 
 func (s IssueEventServiceServer) Get(ctx context.Context, req *ward.IssueEventGetRequest) (*ward.IssueEvent, error) {
-	p, err := IssueEventPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := IssueEventPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
 
 	q := s.Db.IssueEvent.Query().Where(p)
-	IssueEventSelectInit(q, req.GetSelect())
+	if err := IssueEventSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -885,108 +969,119 @@ func (s IssueEventServiceServer) Get(ctx context.Context, req *ward.IssueEventGe
 }
 
 func selectIssueEventKey(q *ent.IssueEventQuery) {
-	q.Select(issueevent.FieldId)
+	q.Select(entIssueEvent.FieldId)
 }
 
 func IssueEventSelectedFields(m *ward.IssueEventSelect) []string {
 	if m.GetAll() {
-		return issueevent.Columns
+		return entIssueEvent.Columns
 	}
 
-	vs := make([]string, 0, len(issueevent.Columns))
+	vs := make([]string, 0, len(entIssueEvent.Columns))
 	{
-		vs = append(vs, issueevent.FieldId)
+		vs = append(vs, entIssueEvent.FieldId)
 	}
 	if m.GetCursor() {
-		vs = append(vs, issueevent.FieldCursor)
+		vs = append(vs, entIssueEvent.FieldCursor)
 	}
 	if m.GetIssueId() {
-		vs = append(vs, issueevent.FieldIssueId)
+		vs = append(vs, entIssueEvent.FieldIssueId)
 	}
 	if m.GetEvent() {
-		vs = append(vs, issueevent.FieldEvent)
+		vs = append(vs, entIssueEvent.FieldEvent)
 	}
 	if m.GetDateOccurred() {
-		vs = append(vs, issueevent.FieldDateOccurred)
+		vs = append(vs, entIssueEvent.FieldDateOccurred)
 	}
 	if m.GetComment() {
-		vs = append(vs, issueevent.FieldComment)
+		vs = append(vs, entIssueEvent.FieldComment)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, issueevent.FieldDateCreated)
+		vs = append(vs, entIssueEvent.FieldDateCreated)
 	}
 	if m.GetRule() {
-		vs = append(vs, issueevent.FieldRule)
+		vs = append(vs, entIssueEvent.FieldRule)
 	}
 	if m.GetSource() {
-		vs = append(vs, issueevent.FieldSource)
+		vs = append(vs, entIssueEvent.FieldSource)
 	}
 	if m.GetNode() {
-		vs = append(vs, issueevent.FieldNode)
+		vs = append(vs, entIssueEvent.FieldNode)
 	}
 	if m.GetKey() {
-		vs = append(vs, issueevent.FieldKey)
+		vs = append(vs, entIssueEvent.FieldKey)
 	}
 	if m.GetSeverity() {
-		vs = append(vs, issueevent.FieldSeverity)
+		vs = append(vs, entIssueEvent.FieldSeverity)
 	}
 	if m.GetLevel() {
-		vs = append(vs, issueevent.FieldLevel)
+		vs = append(vs, entIssueEvent.FieldLevel)
 	}
 	if m.GetState() {
-		vs = append(vs, issueevent.FieldState)
+		vs = append(vs, entIssueEvent.FieldState)
 	}
 	if m.GetDateOpened() {
-		vs = append(vs, issueevent.FieldDateOpened)
+		vs = append(vs, entIssueEvent.FieldDateOpened)
 	}
 	if m.GetDateSeen() {
-		vs = append(vs, issueevent.FieldDateSeen)
+		vs = append(vs, entIssueEvent.FieldDateSeen)
 	}
 	if m.GetDateClosed() {
-		vs = append(vs, issueevent.FieldDateClosed)
+		vs = append(vs, entIssueEvent.FieldDateClosed)
 	}
 	if m.GetCloseReason() {
-		vs = append(vs, issueevent.FieldCloseReason)
+		vs = append(vs, entIssueEvent.FieldCloseReason)
 	}
 	if m.GetCount() {
-		vs = append(vs, issueevent.FieldCount)
+		vs = append(vs, entIssueEvent.FieldCount)
 	}
 	if m.GetRestarts() {
-		vs = append(vs, issueevent.FieldRestarts)
+		vs = append(vs, entIssueEvent.FieldRestarts)
 	}
 	if m.GetAttention() {
-		vs = append(vs, issueevent.FieldAttention)
+		vs = append(vs, entIssueEvent.FieldAttention)
 	}
 	if m.GetAcked() {
-		vs = append(vs, issueevent.FieldAcked)
+		vs = append(vs, entIssueEvent.FieldAcked)
 	}
 	if m.GetSuppressed() {
-		vs = append(vs, issueevent.FieldSuppressed)
+		vs = append(vs, entIssueEvent.FieldSuppressed)
 	}
 	if m.GetShelved() {
-		vs = append(vs, issueevent.FieldShelved)
+		vs = append(vs, entIssueEvent.FieldShelved)
 	}
 	if m.GetOutOfService() {
-		vs = append(vs, issueevent.FieldOutOfService)
+		vs = append(vs, entIssueEvent.FieldOutOfService)
 	}
 
 	return vs
 }
 
-func IssueEventSelect(q *ent.IssueEventQuery, m *ward.IssueEventSelect) {
+// IssueEventSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func IssueEventSelect(ctx context.Context, scope Scope, q *ent.IssueEventQuery, m *ward.IssueEventSelect) error {
 	if !m.GetAll() {
 		fields := IssueEventSelectedFields(m)
 		q.Select(fields...)
 	}
+	return nil
 }
 
-func IssueEventSelectInit(q *ent.IssueEventQuery, m *ward.IssueEventSelect) {
+// IssueEventSelectInit is [IssueEventSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func IssueEventSelectInit(ctx context.Context, scope Scope, q *ent.IssueEventQuery, m *ward.IssueEventSelect) error {
 	if m != nil {
-		IssueEventSelect(q, m)
+		return IssueEventSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s IssueEventServiceServer) Patch(ctx context.Context, req *ward.IssueEventPatchRequest) (*ward.IssueEvent, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(issueEventOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -1033,13 +1128,25 @@ func IssueEventGetKey(ctx context.Context, db *ent.Client, ref *ward.IssueEventR
 var issueEventOrmEntity = ormpatch.MustEntityOf(ward.File_ward_issue_proto, "IssueEvent")
 
 var issueEventPatchColumns = entpatch.Columns{
-	1: issueevent.FieldId, 8: issueevent.FieldCursor, 9: issueevent.FieldIssueId, 10: issueevent.FieldEvent, 11: issueevent.FieldDateOccurred, 12: issueevent.FieldComment, 15: issueevent.FieldDateCreated, 16: issueevent.FieldRule, 17: issueevent.FieldSource, 18: issueevent.FieldNode, 19: issueevent.FieldKey, 20: issueevent.FieldSeverity, 21: issueevent.FieldLevel, 22: issueevent.FieldState, 23: issueevent.FieldDateOpened, 24: issueevent.FieldDateSeen, 25: issueevent.FieldDateClosed, 26: issueevent.FieldCloseReason, 27: issueevent.FieldCount, 28: issueevent.FieldRestarts, 29: issueevent.FieldAttention, 30: issueevent.FieldAcked, 31: issueevent.FieldSuppressed, 32: issueevent.FieldShelved, 33: issueevent.FieldOutOfService}
+	1: entIssueEvent.FieldId, 8: entIssueEvent.FieldCursor, 9: entIssueEvent.FieldIssueId, 10: entIssueEvent.FieldEvent, 11: entIssueEvent.FieldDateOccurred, 12: entIssueEvent.FieldComment, 15: entIssueEvent.FieldDateCreated, 16: entIssueEvent.FieldRule, 17: entIssueEvent.FieldSource, 18: entIssueEvent.FieldNode, 19: entIssueEvent.FieldKey, 20: entIssueEvent.FieldSeverity, 21: entIssueEvent.FieldLevel, 22: entIssueEvent.FieldState, 23: entIssueEvent.FieldDateOpened, 24: entIssueEvent.FieldDateSeen, 25: entIssueEvent.FieldDateClosed, 26: entIssueEvent.FieldCloseReason, 27: entIssueEvent.FieldCount, 28: entIssueEvent.FieldRestarts, 29: entIssueEvent.FieldAttention, 30: entIssueEvent.FieldAcked, 31: entIssueEvent.FieldSuppressed, 32: entIssueEvent.FieldShelved, 33: entIssueEvent.FieldOutOfService}
 
-func (s IssueEventServiceServer) Apply(ctx context.Context, req *ward.IssueEventApplyRequest) (*ward.IssueEvent, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
+func (s IssueEventServiceServer) key(ctx context.Context, db *ent.Client, ref *ward.IssueEventRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return IssueEventGetKey(ctx, db, ref)
 	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), ward.IssueEventService_Apply_FullMethodName)
+	var z uuid.UUID
+	p, err := IssueEventPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.IssueEvent.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "IssueEvent not found")
+		}
+		return z, err
+	}
+	return v, nil
 }
 
 func (s IssueEventServiceServer) apply(ctx context.Context, ref *ward.IssueEventRef, doc *patchpb.Patch, by string) (*ward.IssueEvent, error) {
@@ -1053,6 +1160,14 @@ func (s IssueEventServiceServer) apply(ctx context.Context, ref *ward.IssueEvent
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 11, 15, 23, 24, 25:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, issueEventPatchColumns, s.Db.Dialect())
@@ -1063,7 +1178,7 @@ func (s IssueEventServiceServer) apply(ctx context.Context, ref *ward.IssueEvent
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1072,19 +1187,19 @@ func (s IssueEventServiceServer) apply(ctx context.Context, ref *ward.IssueEvent
 	st := s
 	st.Db = tx.Db
 
-	k, err := IssueEventGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
 	at := &ward.IssueEventRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, issueevent.IdEQ(k))
+	p, err := s.narrow(ctx, entIssueEvent.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
 
 	var previous *ward.IssueEvent
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -1150,7 +1265,8 @@ func (s IssueEventServiceServer) apply(ctx context.Context, ref *ward.IssueEvent
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "ward.IssueEvent",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -1167,16 +1283,15 @@ func (s IssueEventServiceServer) apply(ctx context.Context, ref *ward.IssueEvent
 }
 
 func (s IssueEventServiceServer) Erase(ctx context.Context, req *ward.IssueEventRef) (*ward.IssueEventEraseResponse, error) {
-	p, err := IssueEventPick(req)
-	if err != nil {
-		return nil, err
+	if s.admission != nil {
+		ctx = request(ctx, req)
 	}
-	p, err = s.narrow(ctx, p)
+	p, err := IssueEventPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -1187,14 +1302,14 @@ func (s IssueEventServiceServer) Erase(ctx context.Context, req *ward.IssueEvent
 
 	var k any
 	var previous *ward.IssueEvent
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, ward.IssueEventService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(ward.IssueEventService_Erase_FullMethodName)
 		var v *ent.IssueEvent
 		var err error
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.IssueEvent.Query().Where(p).Select(issueevent.FieldId).Only(ctx)
+			v, err = st.Db.IssueEvent.Query().Where(p).Select(entIssueEvent.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -1207,16 +1322,20 @@ func (s IssueEventServiceServer) Erase(ctx context.Context, req *ward.IssueEvent
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = issueevent.And(p, issueevent.IdEQ(v.Id))
+		p = entIssueEvent.And(p, entIssueEvent.IdEQ(v.Id))
 	}
 
 	tx.Writing()
 	n, err := st.Db.IssueEvent.Delete().Where(p).Exec(ctx)
 	if err != nil {
+		if err, ok := err.(*ent.ConstraintError); ok && sqlgraph.IsForeignKeyConstraintError(err) {
+			return nil, status.Error(codes.FailedPrecondition, "IssueEvent is still named by another row and cannot be erased")
+		}
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "ward.IssueEvent",
 			By:       ward.IssueEventService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,
@@ -1239,13 +1358,25 @@ func IssueEventPick(req *ward.IssueEventRef) (predicate.IssueEvent, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return issueevent.IdEQ(v), nil
+			return entIssueEvent.IdEQ(v), nil
 		}
 	case ward.IssueEventRef_Cursor_case:
-		return issueevent.CursorEQ(req.GetCursor()), nil
+		return entIssueEvent.CursorEQ(req.GetCursor()), nil
 	case ward.IssueEventRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: IssueEvent")
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// IssueEventPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a IssueEvent is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func IssueEventPickWithin(ctx context.Context, scope Scope, req *ward.IssueEventRef) (predicate.IssueEvent, error) {
+	p, err := IssueEventPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return IssueEventNarrow(ctx, scope, p)
 }

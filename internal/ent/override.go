@@ -8,7 +8,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/ward/internal/ent/override"
+	entoverride "github.com/lesomnus/ward/internal/ent/override"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -42,11 +42,11 @@ func (*Override) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case override.FieldRule, override.FieldNode, override.FieldKey, override.FieldKind, override.FieldComment:
+		case entoverride.FieldRule, entoverride.FieldNode, entoverride.FieldKey, entoverride.FieldKind, entoverride.FieldComment:
 			values[i] = new(sql.NullString)
-		case override.FieldDateUnshelve, override.FieldDateUpdated, override.FieldDateCreated:
+		case entoverride.FieldDateUnshelve, entoverride.FieldDateUpdated, entoverride.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case override.FieldId:
+		case entoverride.FieldId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -63,56 +63,56 @@ func (_m *Override) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case override.FieldId:
+		case entoverride.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case override.FieldRule:
+		case entoverride.FieldRule:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field rule", values[i])
 			} else if value.Valid {
 				_m.Rule = value.String
 			}
-		case override.FieldNode:
+		case entoverride.FieldNode:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field node", values[i])
 			} else if value.Valid {
 				_m.Node = value.String
 			}
-		case override.FieldKey:
+		case entoverride.FieldKey:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field key", values[i])
 			} else if value.Valid {
 				_m.Key = value.String
 			}
-		case override.FieldKind:
+		case entoverride.FieldKind:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field kind", values[i])
 			} else if value.Valid {
 				_m.Kind = value.String
 			}
-		case override.FieldDateUnshelve:
+		case entoverride.FieldDateUnshelve:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_unshelve", values[i])
 			} else if value.Valid {
 				_m.DateUnshelve = new(time.Time)
 				*_m.DateUnshelve = value.Time
 			}
-		case override.FieldDateUpdated:
+		case entoverride.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case override.FieldDateCreated:
+		case entoverride.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case override.FieldComment:
+		case entoverride.FieldComment:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field comment", values[i])
 			} else if value.Valid {

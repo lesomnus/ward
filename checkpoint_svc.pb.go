@@ -10,7 +10,7 @@
 package ward
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -776,99 +776,6 @@ func (b0 CheckpointPatchRequest_builder) Build() *CheckpointPatchRequest {
 	return m0
 }
 
-type CheckpointApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *CheckpointRef         `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *CheckpointApplyRequest) Reset() {
-	*x = CheckpointApplyRequest{}
-	mi := &file_ward_checkpoint_svc_g_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CheckpointApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CheckpointApplyRequest) ProtoMessage() {}
-
-func (x *CheckpointApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_checkpoint_svc_g_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *CheckpointApplyRequest) GetRef() *CheckpointRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *CheckpointApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *CheckpointApplyRequest) SetRef(v *CheckpointRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *CheckpointApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *CheckpointApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *CheckpointApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *CheckpointApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *CheckpointApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type CheckpointApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *CheckpointRef
-	Patch *patchpb.Patch
-}
-
-func (b0 CheckpointApplyRequest_builder) Build() *CheckpointApplyRequest {
-	m0 := &CheckpointApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type CheckpointEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -880,7 +787,7 @@ type CheckpointEraseResponse struct {
 
 func (x *CheckpointEraseResponse) Reset() {
 	*x = CheckpointEraseResponse{}
-	mi := &file_ward_checkpoint_svc_g_proto_msgTypes[6]
+	mi := &file_ward_checkpoint_svc_g_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -892,7 +799,7 @@ func (x *CheckpointEraseResponse) String() string {
 func (*CheckpointEraseResponse) ProtoMessage() {}
 
 func (x *CheckpointEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_checkpoint_svc_g_proto_msgTypes[6]
+	mi := &file_ward_checkpoint_svc_g_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -953,15 +860,15 @@ var File_ward_checkpoint_svc_g_proto protoreflect.FileDescriptor
 
 const file_ward_checkpoint_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x1bward/checkpoint_svc.g.proto\x12\x04ward\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x11patch/patch.proto\x1a\x15ward/checkpoint.proto\"\xb9\x01\n" +
-	"\x14CheckpointAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x129\n" +
+	"\x1bward/checkpoint_svc.g.proto\x12\x04ward\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\x15ward/checkpoint.proto\"\xc1\x01\n" +
+	"\x14CheckpointAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x129\n" +
 	"\n" +
 	"date_alive\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tdateAlive\x12\x17\n" +
 	"\x03run\x18\t \x01(\tB\x05\xaa\x01\x02\b\x02R\x03run\x12=\n" +
-	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"(\n" +
-	"\rCheckpointRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\vdateCreated\"0\n" +
+	"\rCheckpointRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\x9b\x01\n" +
 	"\x10CheckpointSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12\x1d\n" +
@@ -979,57 +886,47 @@ const file_ward_checkpoint_svc_g_proto_rawDesc = "" +
 	"date_alive\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampR\tdateAlive\x12\x10\n" +
 	"\x03run\x18\x12 \x01(\tR\x03run\x12=\n" +
 	"\fdate_updated\x18\x1a \x01(\v2\x1a.google.protobuf.TimestampR\vdateUpdated\x12,\n" +
-	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"c\n" +
-	"\x16CheckpointApplyRequest\x12%\n" +
-	"\x03ref\x18\x01 \x01(\v2\x13.ward.CheckpointRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"1\n" +
+	"\x12date_updated_force\x18\x1b \x01(\bR\x10dateUpdatedForce\"1\n" +
 	"\x17CheckpointEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased2\xac\x02\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased2\xf3\x01\n" +
 	"\x11CheckpointService\x123\n" +
 	"\x03Add\x12\x1a.ward.CheckpointAddRequest\x1a\x10.ward.Checkpoint\x123\n" +
 	"\x03Get\x12\x1a.ward.CheckpointGetRequest\x1a\x10.ward.Checkpoint\x127\n" +
-	"\x05Patch\x12\x1c.ward.CheckpointPatchRequest\x1a\x10.ward.Checkpoint\x127\n" +
-	"\x05Apply\x12\x1c.ward.CheckpointApplyRequest\x1a\x10.ward.Checkpoint\x12;\n" +
+	"\x05Patch\x12\x1c.ward.CheckpointPatchRequest\x1a\x10.ward.Checkpoint\x12;\n" +
 	"\x05Erase\x12\x13.ward.CheckpointRef\x1a\x1d.ward.CheckpointEraseResponseB\x1aZ\x18github.com/lesomnus/wardb\beditionsp\xe8\a"
 
-var file_ward_checkpoint_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_ward_checkpoint_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_ward_checkpoint_svc_g_proto_goTypes = []any{
 	(*CheckpointAddRequest)(nil),    // 0: ward.CheckpointAddRequest
 	(*CheckpointRef)(nil),           // 1: ward.CheckpointRef
 	(*CheckpointSelect)(nil),        // 2: ward.CheckpointSelect
 	(*CheckpointGetRequest)(nil),    // 3: ward.CheckpointGetRequest
 	(*CheckpointPatchRequest)(nil),  // 4: ward.CheckpointPatchRequest
-	(*CheckpointApplyRequest)(nil),  // 5: ward.CheckpointApplyRequest
-	(*CheckpointEraseResponse)(nil), // 6: ward.CheckpointEraseResponse
-	(*timestamppb.Timestamp)(nil),   // 7: google.protobuf.Timestamp
-	(*patchpb.Patch)(nil),           // 8: patch.Patch
-	(*Checkpoint)(nil),              // 9: ward.Checkpoint
+	(*CheckpointEraseResponse)(nil), // 5: ward.CheckpointEraseResponse
+	(*timestamppb.Timestamp)(nil),   // 6: google.protobuf.Timestamp
+	(*Checkpoint)(nil),              // 7: ward.Checkpoint
 }
 var file_ward_checkpoint_svc_g_proto_depIdxs = []int32{
-	7,  // 0: ward.CheckpointAddRequest.date_alive:type_name -> google.protobuf.Timestamp
-	7,  // 1: ward.CheckpointAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	6,  // 0: ward.CheckpointAddRequest.date_alive:type_name -> google.protobuf.Timestamp
+	6,  // 1: ward.CheckpointAddRequest.date_created:type_name -> google.protobuf.Timestamp
 	1,  // 2: ward.CheckpointGetRequest.ref:type_name -> ward.CheckpointRef
 	2,  // 3: ward.CheckpointGetRequest.select:type_name -> ward.CheckpointSelect
 	1,  // 4: ward.CheckpointPatchRequest.ref:type_name -> ward.CheckpointRef
-	7,  // 5: ward.CheckpointPatchRequest.date_alive:type_name -> google.protobuf.Timestamp
-	7,  // 6: ward.CheckpointPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	1,  // 7: ward.CheckpointApplyRequest.ref:type_name -> ward.CheckpointRef
-	8,  // 8: ward.CheckpointApplyRequest.patch:type_name -> patch.Patch
-	0,  // 9: ward.CheckpointService.Add:input_type -> ward.CheckpointAddRequest
-	3,  // 10: ward.CheckpointService.Get:input_type -> ward.CheckpointGetRequest
-	4,  // 11: ward.CheckpointService.Patch:input_type -> ward.CheckpointPatchRequest
-	5,  // 12: ward.CheckpointService.Apply:input_type -> ward.CheckpointApplyRequest
-	1,  // 13: ward.CheckpointService.Erase:input_type -> ward.CheckpointRef
-	9,  // 14: ward.CheckpointService.Add:output_type -> ward.Checkpoint
-	9,  // 15: ward.CheckpointService.Get:output_type -> ward.Checkpoint
-	9,  // 16: ward.CheckpointService.Patch:output_type -> ward.Checkpoint
-	9,  // 17: ward.CheckpointService.Apply:output_type -> ward.Checkpoint
-	6,  // 18: ward.CheckpointService.Erase:output_type -> ward.CheckpointEraseResponse
-	14, // [14:19] is the sub-list for method output_type
-	9,  // [9:14] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	6,  // 5: ward.CheckpointPatchRequest.date_alive:type_name -> google.protobuf.Timestamp
+	6,  // 6: ward.CheckpointPatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	0,  // 7: ward.CheckpointService.Add:input_type -> ward.CheckpointAddRequest
+	3,  // 8: ward.CheckpointService.Get:input_type -> ward.CheckpointGetRequest
+	4,  // 9: ward.CheckpointService.Patch:input_type -> ward.CheckpointPatchRequest
+	1,  // 10: ward.CheckpointService.Erase:input_type -> ward.CheckpointRef
+	7,  // 11: ward.CheckpointService.Add:output_type -> ward.Checkpoint
+	7,  // 12: ward.CheckpointService.Get:output_type -> ward.Checkpoint
+	7,  // 13: ward.CheckpointService.Patch:output_type -> ward.Checkpoint
+	5,  // 14: ward.CheckpointService.Erase:output_type -> ward.CheckpointEraseResponse
+	11, // [11:15] is the sub-list for method output_type
+	7,  // [7:11] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_ward_checkpoint_svc_g_proto_init() }
@@ -1047,7 +944,7 @@ func file_ward_checkpoint_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_ward_checkpoint_svc_g_proto_rawDesc), len(file_ward_checkpoint_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

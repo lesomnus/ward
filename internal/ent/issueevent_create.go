@@ -9,7 +9,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/ward/internal/ent/issueevent"
+	entissueevent "github.com/lesomnus/ward/internal/ent/issueevent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -340,11 +340,11 @@ func (_c *IssueEventCreate) sqlSave(ctx context.Context) (*IssueEvent, error) {
 func (_c *IssueEventCreate) createSpec() (*IssueEvent, *sqlgraph.CreateSpec) {
 	var (
 		_node = &IssueEvent{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(issueevent.Table, sqlgraph.NewFieldSpec(issueevent.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entissueevent.Table, sqlgraph.NewFieldSpec(entissueevent.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &IssueEvent{config: _c.config}
-		_spec.Returning = issueevent.Columns
+		_spec.Returning = entissueevent.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -359,99 +359,99 @@ func (_c *IssueEventCreate) createSpec() (*IssueEvent, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Cursor(); ok {
-		_spec.SetField(issueevent.FieldCursor, field.TypeInt64, value)
+		_spec.SetField(entissueevent.FieldCursor, field.TypeInt64, value)
 		_node.Cursor = value
 	}
 	if value, ok := _c.mutation.IssueId(); ok {
-		_spec.SetField(issueevent.FieldIssueId, field.TypeBytes, value)
+		_spec.SetField(entissueevent.FieldIssueId, field.TypeBytes, value)
 		_node.IssueId = value
 	}
 	if value, ok := _c.mutation.Event(); ok {
-		_spec.SetField(issueevent.FieldEvent, field.TypeString, value)
+		_spec.SetField(entissueevent.FieldEvent, field.TypeString, value)
 		_node.Event = value
 	}
 	if value, ok := _c.mutation.DateOccurred(); ok {
-		_spec.SetField(issueevent.FieldDateOccurred, field.TypeTime, value)
+		_spec.SetField(entissueevent.FieldDateOccurred, field.TypeTime, value)
 		_node.DateOccurred = value
 	}
 	if value, ok := _c.mutation.Comment(); ok {
-		_spec.SetField(issueevent.FieldComment, field.TypeString, value)
+		_spec.SetField(entissueevent.FieldComment, field.TypeString, value)
 		_node.Comment = value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(issueevent.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entissueevent.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.Rule(); ok {
-		_spec.SetField(issueevent.FieldRule, field.TypeString, value)
+		_spec.SetField(entissueevent.FieldRule, field.TypeString, value)
 		_node.Rule = value
 	}
 	if value, ok := _c.mutation.Source(); ok {
-		_spec.SetField(issueevent.FieldSource, field.TypeString, value)
+		_spec.SetField(entissueevent.FieldSource, field.TypeString, value)
 		_node.Source = value
 	}
 	if value, ok := _c.mutation.Node(); ok {
-		_spec.SetField(issueevent.FieldNode, field.TypeString, value)
+		_spec.SetField(entissueevent.FieldNode, field.TypeString, value)
 		_node.Node = value
 	}
 	if value, ok := _c.mutation.Key(); ok {
-		_spec.SetField(issueevent.FieldKey, field.TypeString, value)
+		_spec.SetField(entissueevent.FieldKey, field.TypeString, value)
 		_node.Key = value
 	}
 	if value, ok := _c.mutation.Severity(); ok {
-		_spec.SetField(issueevent.FieldSeverity, field.TypeString, value)
+		_spec.SetField(entissueevent.FieldSeverity, field.TypeString, value)
 		_node.Severity = value
 	}
 	if value, ok := _c.mutation.Level(); ok {
-		_spec.SetField(issueevent.FieldLevel, field.TypeString, value)
+		_spec.SetField(entissueevent.FieldLevel, field.TypeString, value)
 		_node.Level = value
 	}
 	if value, ok := _c.mutation.State(); ok {
-		_spec.SetField(issueevent.FieldState, field.TypeString, value)
+		_spec.SetField(entissueevent.FieldState, field.TypeString, value)
 		_node.State = value
 	}
 	if value, ok := _c.mutation.DateOpened(); ok {
-		_spec.SetField(issueevent.FieldDateOpened, field.TypeTime, value)
+		_spec.SetField(entissueevent.FieldDateOpened, field.TypeTime, value)
 		_node.DateOpened = value
 	}
 	if value, ok := _c.mutation.DateSeen(); ok {
-		_spec.SetField(issueevent.FieldDateSeen, field.TypeTime, value)
+		_spec.SetField(entissueevent.FieldDateSeen, field.TypeTime, value)
 		_node.DateSeen = value
 	}
 	if value, ok := _c.mutation.DateClosed(); ok {
-		_spec.SetField(issueevent.FieldDateClosed, field.TypeTime, value)
+		_spec.SetField(entissueevent.FieldDateClosed, field.TypeTime, value)
 		_node.DateClosed = &value
 	}
 	if value, ok := _c.mutation.CloseReason(); ok {
-		_spec.SetField(issueevent.FieldCloseReason, field.TypeString, value)
+		_spec.SetField(entissueevent.FieldCloseReason, field.TypeString, value)
 		_node.CloseReason = value
 	}
 	if value, ok := _c.mutation.Count(); ok {
-		_spec.SetField(issueevent.FieldCount, field.TypeInt64, value)
+		_spec.SetField(entissueevent.FieldCount, field.TypeInt64, value)
 		_node.Count = value
 	}
 	if value, ok := _c.mutation.Restarts(); ok {
-		_spec.SetField(issueevent.FieldRestarts, field.TypeInt64, value)
+		_spec.SetField(entissueevent.FieldRestarts, field.TypeInt64, value)
 		_node.Restarts = value
 	}
 	if value, ok := _c.mutation.Attention(); ok {
-		_spec.SetField(issueevent.FieldAttention, field.TypeBool, value)
+		_spec.SetField(entissueevent.FieldAttention, field.TypeBool, value)
 		_node.Attention = value
 	}
 	if value, ok := _c.mutation.Acked(); ok {
-		_spec.SetField(issueevent.FieldAcked, field.TypeBool, value)
+		_spec.SetField(entissueevent.FieldAcked, field.TypeBool, value)
 		_node.Acked = value
 	}
 	if value, ok := _c.mutation.Suppressed(); ok {
-		_spec.SetField(issueevent.FieldSuppressed, field.TypeBool, value)
+		_spec.SetField(entissueevent.FieldSuppressed, field.TypeBool, value)
 		_node.Suppressed = value
 	}
 	if value, ok := _c.mutation.Shelved(); ok {
-		_spec.SetField(issueevent.FieldShelved, field.TypeBool, value)
+		_spec.SetField(entissueevent.FieldShelved, field.TypeBool, value)
 		_node.Shelved = value
 	}
 	if value, ok := _c.mutation.OutOfService(); ok {
-		_spec.SetField(issueevent.FieldOutOfService, field.TypeBool, value)
+		_spec.SetField(entissueevent.FieldOutOfService, field.TypeBool, value)
 		_node.OutOfService = value
 	}
 	return _node, _spec

@@ -29,7 +29,7 @@ const (
 //
 // Only the evaluation loop writes one. Callers read them, and act on them
 // through the operator RPCs; the generated Add and Erase are refused to
-// callers by the Seal layer, and Patch and Apply are closed at the transport.
+// callers by the Seal layer, and Patch is closed at the transport.
 type Issue struct {
 	state                   protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Id           []byte                 `protobuf:"bytes,1,opt,name=id"`
@@ -985,7 +985,7 @@ var File_ward_issue_proto protoreflect.FileDescriptor
 
 const file_ward_issue_proto_rawDesc = "" +
 	"\n" +
-	"\x10ward/issue.proto\x12\x04ward\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\"\x88\t\n" +
+	"\x10ward/issue.proto\x12\x04ward\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\"\x92\t\n" +
 	"\x05Issue\x12\x1b\n" +
 	"\x02id\x18\x01 \x01(\fB\v\xea\x82\x16\a\x10@(\x01\x82\x01\x00R\x02id\x12\x12\n" +
 	"\x04rule\x18\b \x01(\tR\x04rule\x12\x16\n" +
@@ -1017,7 +1017,7 @@ const file_ward_issue_proto_rawDesc = "" +
 	"suppressed\x18\x1d \x01(\bR\n" +
 	"suppressed\x12\x18\n" +
 	"\ashelved\x18\x1e \x01(\bR\ashelved\x12$\n" +
-	"\x0eout_of_service\x18\x1f \x01(\bR\foutOfService:\xb2\x01\xca\xfc\x15T\x12\x02\x10\x01\x1a \x12\x04page\x1a\x10\n" +
+	"\x0eout_of_service\x18\x1f \x01(\bR\foutOfService:\xbc\x01\xca\xfc\x15^\x12\f\x82\x01\x00\x8a\x01\x00\x92\x01\x00\x9a\x01\x00\x1a \x12\x04page\x1a\x10\n" +
 	"\fdate_created\x10\x0f\x1a\x06\n" +
 	"\x02id\x10\x01\x1a,\x12\x05state\x1a\t\n" +
 	"\x05state\x10\x10\x1a\x10\n" +
@@ -1034,7 +1034,7 @@ const file_ward_issue_proto_rawDesc = "" +
 	"\x04rule\x1a\x06\n" +
 	"\x04node\x1a\v\n" +
 	"\tattention 2(\xf4\x03B\x02\n" +
-	"\x00*\x00\"\xfc\a\n" +
+	"\x00*\x00\"\x86\b\n" +
 	"\n" +
 	"IssueEvent\x12\x1b\n" +
 	"\x02id\x18\x01 \x01(\fB\v\xea\x82\x16\a\x10@(\x01\x82\x01\x00R\x02id\x12\x1e\n" +
@@ -1066,7 +1066,7 @@ const file_ward_issue_proto_rawDesc = "" +
 	"suppressed\x18\x1f \x01(\bR\n" +
 	"suppressed\x12\x18\n" +
 	"\ashelved\x18  \x01(\bR\ashelved\x12$\n" +
-	"\x0eout_of_service\x18! \x01(\bR\foutOfService:\x81\x01\xca\xfc\x15C\x12\x02\x10\x01\x1a\x1a\x12\x04page\x1a\n" +
+	"\x0eout_of_service\x18! \x01(\bR\foutOfService:\x8b\x01\xca\xfc\x15M\x12\f\x82\x01\x00\x8a\x01\x00\x92\x01\x00\x9a\x01\x00\x1a\x1a\x12\x04page\x1a\n" +
 	"\n" +
 	"\x06cursor\x10\b\x1a\x06\n" +
 	"\x02id\x10\x01\x1a!\x12\x05issue\x1a\f\n" +

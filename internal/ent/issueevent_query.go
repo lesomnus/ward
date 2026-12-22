@@ -8,7 +8,7 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/ward/internal/ent/issueevent"
+	entissueevent "github.com/lesomnus/ward/internal/ent/issueevent"
 	"github.com/lesomnus/ward/internal/ent/predicate"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
@@ -20,7 +20,7 @@ import (
 type IssueEventQuery struct {
 	config
 	ctx        *QueryContext
-	order      []issueevent.OrderOption
+	order      []entissueevent.OrderOption
 	inters     []Interceptor
 	predicates []predicate.IssueEvent
 	modifiers  []func(*sql.Selector)
@@ -55,7 +55,7 @@ func (_q *IssueEventQuery) Unique(unique bool) *IssueEventQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *IssueEventQuery) Order(o ...issueevent.OrderOption) *IssueEventQuery {
+func (_q *IssueEventQuery) Order(o ...entissueevent.OrderOption) *IssueEventQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -68,7 +68,7 @@ func (_q *IssueEventQuery) First(ctx context.Context) (*IssueEvent, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{issueevent.Label}
+		return nil, &NotFoundError{entissueevent.Label}
 	}
 	return nodes[0], nil
 }
@@ -90,7 +90,7 @@ func (_q *IssueEventQuery) FirstId(ctx context.Context) (id uuid.UUID, err error
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{issueevent.Label}
+		err = &NotFoundError{entissueevent.Label}
 		return
 	}
 	return ids[0], nil
@@ -117,9 +117,9 @@ func (_q *IssueEventQuery) Only(ctx context.Context) (*IssueEvent, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{issueevent.Label}
+		return nil, &NotFoundError{entissueevent.Label}
 	default:
-		return nil, &NotSingularError{issueevent.Label}
+		return nil, &NotSingularError{entissueevent.Label}
 	}
 }
 
@@ -144,9 +144,9 @@ func (_q *IssueEventQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error)
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{issueevent.Label}
+		err = &NotFoundError{entissueevent.Label}
 	default:
-		err = &NotSingularError{issueevent.Label}
+		err = &NotSingularError{entissueevent.Label}
 	}
 	return
 }
@@ -185,7 +185,7 @@ func (_q *IssueEventQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error)
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(issueevent.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entissueevent.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -249,7 +249,7 @@ func (_q *IssueEventQuery) Clone() *IssueEventQuery {
 	return &IssueEventQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]issueevent.OrderOption{}, _q.order...),
+		order:      append([]entissueevent.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.IssueEvent{}, _q.predicates...),
 		// clone intermediate query.
@@ -270,14 +270,14 @@ func (_q *IssueEventQuery) Clone() *IssueEventQuery {
 //	}
 //
 //	client.IssueEvent.Query().
-//		GroupBy(issueevent.FieldCursor).
+//		GroupBy(entissueevent.FieldCursor).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *IssueEventQuery) GroupBy(field string, fields ...string) *IssueEventGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &IssueEventGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = issueevent.Label
+	grbuild.label = entissueevent.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -292,12 +292,12 @@ func (_q *IssueEventQuery) GroupBy(field string, fields ...string) *IssueEventGr
 //	}
 //
 //	client.IssueEvent.Query().
-//		Select(issueevent.FieldCursor).
+//		Select(entissueevent.FieldCursor).
 //		Scan(ctx, &v)
 func (_q *IssueEventQuery) Select(fields ...string) *IssueEventSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &IssueEventSelect{IssueEventQuery: _q}
-	sbuild.label = issueevent.Label
+	sbuild.label = entissueevent.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -319,7 +319,7 @@ func (_q *IssueEventQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !issueevent.ValidColumn(f) {
+		if !entissueevent.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -374,7 +374,7 @@ func (_q *IssueEventQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *IssueEventQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(issueevent.Table, issueevent.Columns, sqlgraph.NewFieldSpec(issueevent.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entissueevent.Table, entissueevent.Columns, sqlgraph.NewFieldSpec(entissueevent.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -383,9 +383,9 @@ func (_q *IssueEventQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, issueevent.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entissueevent.FieldId)
 		for i := range fields {
-			if fields[i] != issueevent.FieldId {
+			if fields[i] != entissueevent.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
@@ -415,10 +415,10 @@ func (_q *IssueEventQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *IssueEventQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(issueevent.Table)
+	t1 := builder.Table(entissueevent.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = issueevent.Columns
+		columns = entissueevent.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

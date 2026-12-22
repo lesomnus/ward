@@ -6,7 +6,7 @@ edition = "2023";
 package ward;
 
 import "google/protobuf/timestamp.proto";
-import "patch/patch.proto";
+import "orm.proto";
 import "ward/checkpoint.proto";
 
 option go_package = "github.com/lesomnus/ward";
@@ -18,14 +18,14 @@ service CheckpointService {
 	rpc Get(CheckpointGetRequest) returns (Checkpoint);
 	// Patch updates an existing Checkpoint
 	rpc Patch(CheckpointPatchRequest) returns (Checkpoint);
-	// Apply applies a patch document to an existing Checkpoint
-	rpc Apply(CheckpointApplyRequest) returns (Checkpoint);
 	// Erase deletes a Checkpoint
 	rpc Erase(CheckpointRef) returns (CheckpointEraseResponse);
 }
 
 message CheckpointAddRequest {
-	bytes id = 1;
+	bytes id = 1 [
+		(orm.field) = {type: TYPE_UUID}
+	];
 	google.protobuf.Timestamp date_alive = 8;
 	string run = 9 [
 		features.field_presence = IMPLICIT
@@ -35,7 +35,9 @@ message CheckpointAddRequest {
 
 message CheckpointRef {
 	oneof key {
-		bytes id = 1;
+		bytes id = 1 [
+			(orm.field) = {type: TYPE_UUID}
+		];
 	}
 }
 
@@ -70,11 +72,6 @@ message CheckpointPatchRequest {
 	// refused rather than assumed, because an unset field cannot be told
 	// apart from a caller who never considered locking at all.
 	bool date_updated_force = 27;
-}
-
-message CheckpointApplyRequest {
-	CheckpointRef ref = 1;
-	patch.Patch patch = 2;
 }
 
 message CheckpointEraseResponse {

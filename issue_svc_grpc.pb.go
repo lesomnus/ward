@@ -22,7 +22,6 @@ const (
 	IssueService_Add_FullMethodName         = "/ward.IssueService/Add"
 	IssueService_Get_FullMethodName         = "/ward.IssueService/Get"
 	IssueService_Patch_FullMethodName       = "/ward.IssueService/Patch"
-	IssueService_Apply_FullMethodName       = "/ward.IssueService/Apply"
 	IssueService_Erase_FullMethodName       = "/ward.IssueService/Erase"
 	IssueService_List_FullMethodName        = "/ward.IssueService/List"
 	IssueService_Search_FullMethodName      = "/ward.IssueService/Search"
@@ -41,8 +40,6 @@ type IssueServiceClient interface {
 	Get(ctx context.Context, in *IssueGetRequest, opts ...grpc.CallOption) (*Issue, error)
 	// Patch updates an existing Issue
 	Patch(ctx context.Context, in *IssuePatchRequest, opts ...grpc.CallOption) (*Issue, error)
-	// Apply applies a patch document to an existing Issue
-	Apply(ctx context.Context, in *IssueApplyRequest, opts ...grpc.CallOption) (*Issue, error)
 	// Erase deletes a Issue
 	Erase(ctx context.Context, in *IssueRef, opts ...grpc.CallOption) (*IssueEraseResponse, error)
 	// List reads Issues a page at a time.
@@ -89,16 +86,6 @@ func (c *issueServiceClient) Patch(ctx context.Context, in *IssuePatchRequest, o
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Issue)
 	err := c.cc.Invoke(ctx, IssueService_Patch_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *issueServiceClient) Apply(ctx context.Context, in *IssueApplyRequest, opts ...grpc.CallOption) (*Issue, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Issue)
-	err := c.cc.Invoke(ctx, IssueService_Apply_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -175,8 +162,6 @@ type IssueServiceServer interface {
 	Get(context.Context, *IssueGetRequest) (*Issue, error)
 	// Patch updates an existing Issue
 	Patch(context.Context, *IssuePatchRequest) (*Issue, error)
-	// Apply applies a patch document to an existing Issue
-	Apply(context.Context, *IssueApplyRequest) (*Issue, error)
 	// Erase deletes a Issue
 	Erase(context.Context, *IssueRef) (*IssueEraseResponse, error)
 	// List reads Issues a page at a time.
@@ -207,9 +192,6 @@ func (UnimplementedIssueServiceServer) Get(context.Context, *IssueGetRequest) (*
 }
 func (UnimplementedIssueServiceServer) Patch(context.Context, *IssuePatchRequest) (*Issue, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedIssueServiceServer) Apply(context.Context, *IssueApplyRequest) (*Issue, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedIssueServiceServer) Erase(context.Context, *IssueRef) (*IssueEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -300,24 +282,6 @@ func _IssueService_Patch_Handler(srv interface{}, ctx context.Context, dec func(
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(IssueServiceServer).Patch(ctx, req.(*IssuePatchRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _IssueService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(IssueApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(IssueServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: IssueService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(IssueServiceServer).Apply(ctx, req.(*IssueApplyRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -450,10 +414,6 @@ var IssueService_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _IssueService_Patch_Handler,
 		},
 		{
-			MethodName: "Apply",
-			Handler:    _IssueService_Apply_Handler,
-		},
-		{
 			MethodName: "Erase",
 			Handler:    _IssueService_Erase_Handler,
 		},
@@ -486,7 +446,6 @@ const (
 	IssueEventService_Add_FullMethodName    = "/ward.IssueEventService/Add"
 	IssueEventService_Get_FullMethodName    = "/ward.IssueEventService/Get"
 	IssueEventService_Patch_FullMethodName  = "/ward.IssueEventService/Patch"
-	IssueEventService_Apply_FullMethodName  = "/ward.IssueEventService/Apply"
 	IssueEventService_Erase_FullMethodName  = "/ward.IssueEventService/Erase"
 	IssueEventService_List_FullMethodName   = "/ward.IssueEventService/List"
 	IssueEventService_Follow_FullMethodName = "/ward.IssueEventService/Follow"
@@ -502,8 +461,6 @@ type IssueEventServiceClient interface {
 	Get(ctx context.Context, in *IssueEventGetRequest, opts ...grpc.CallOption) (*IssueEvent, error)
 	// Patch updates an existing IssueEvent
 	Patch(ctx context.Context, in *IssueEventPatchRequest, opts ...grpc.CallOption) (*IssueEvent, error)
-	// Apply applies a patch document to an existing IssueEvent
-	Apply(ctx context.Context, in *IssueEventApplyRequest, opts ...grpc.CallOption) (*IssueEvent, error)
 	// Erase deletes a IssueEvent
 	Erase(ctx context.Context, in *IssueEventRef, opts ...grpc.CallOption) (*IssueEventEraseResponse, error)
 	// List reads IssueEvents a page at a time.
@@ -546,16 +503,6 @@ func (c *issueEventServiceClient) Patch(ctx context.Context, in *IssueEventPatch
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(IssueEvent)
 	err := c.cc.Invoke(ctx, IssueEventService_Patch_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *issueEventServiceClient) Apply(ctx context.Context, in *IssueEventApplyRequest, opts ...grpc.CallOption) (*IssueEvent, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(IssueEvent)
-	err := c.cc.Invoke(ctx, IssueEventService_Apply_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -611,8 +558,6 @@ type IssueEventServiceServer interface {
 	Get(context.Context, *IssueEventGetRequest) (*IssueEvent, error)
 	// Patch updates an existing IssueEvent
 	Patch(context.Context, *IssueEventPatchRequest) (*IssueEvent, error)
-	// Apply applies a patch document to an existing IssueEvent
-	Apply(context.Context, *IssueEventApplyRequest) (*IssueEvent, error)
 	// Erase deletes a IssueEvent
 	Erase(context.Context, *IssueEventRef) (*IssueEventEraseResponse, error)
 	// List reads IssueEvents a page at a time.
@@ -639,9 +584,6 @@ func (UnimplementedIssueEventServiceServer) Get(context.Context, *IssueEventGetR
 }
 func (UnimplementedIssueEventServiceServer) Patch(context.Context, *IssueEventPatchRequest) (*IssueEvent, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedIssueEventServiceServer) Apply(context.Context, *IssueEventApplyRequest) (*IssueEvent, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedIssueEventServiceServer) Erase(context.Context, *IssueEventRef) (*IssueEventEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -727,24 +669,6 @@ func _IssueEventService_Patch_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
-func _IssueEventService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(IssueEventApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(IssueEventServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: IssueEventService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(IssueEventServiceServer).Apply(ctx, req.(*IssueEventApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _IssueEventService_Erase_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(IssueEventRef)
 	if err := dec(in); err != nil {
@@ -810,10 +734,6 @@ var IssueEventService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _IssueEventService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _IssueEventService_Apply_Handler,
 		},
 		{
 			MethodName: "Erase",

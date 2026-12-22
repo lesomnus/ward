@@ -7,7 +7,7 @@
 package ward
 
 import (
-	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
+	_ "github.com/protobuf-orm/protobuf-orm/ormpb"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
@@ -2366,99 +2366,6 @@ func (b0 IssuePatchRequest_builder) Build() *IssuePatchRequest {
 	return m0
 }
 
-type IssueApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *IssueRef              `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *IssueApplyRequest) Reset() {
-	*x = IssueApplyRequest{}
-	mi := &file_ward_issue_svc_g_proto_msgTypes[5]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *IssueApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*IssueApplyRequest) ProtoMessage() {}
-
-func (x *IssueApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_issue_svc_g_proto_msgTypes[5]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *IssueApplyRequest) GetRef() *IssueRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *IssueApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *IssueApplyRequest) SetRef(v *IssueRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *IssueApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *IssueApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *IssueApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *IssueApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *IssueApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type IssueApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *IssueRef
-	Patch *patchpb.Patch
-}
-
-func (b0 IssueApplyRequest_builder) Build() *IssueApplyRequest {
-	m0 := &IssueApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type IssueEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -2470,7 +2377,7 @@ type IssueEraseResponse struct {
 
 func (x *IssueEraseResponse) Reset() {
 	*x = IssueEraseResponse{}
-	mi := &file_ward_issue_svc_g_proto_msgTypes[6]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2482,7 +2389,7 @@ func (x *IssueEraseResponse) String() string {
 func (*IssueEraseResponse) ProtoMessage() {}
 
 func (x *IssueEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_issue_svc_g_proto_msgTypes[6]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2545,13 +2452,14 @@ type IssueListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *IssueSelect           `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *IssueListRequest) Reset() {
 	*x = IssueListRequest{}
-	mi := &file_ward_issue_svc_g_proto_msgTypes[7]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2563,7 +2471,7 @@ func (x *IssueListRequest) String() string {
 func (*IssueListRequest) ProtoMessage() {}
 
 func (x *IssueListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_issue_svc_g_proto_msgTypes[7]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2604,6 +2512,13 @@ func (x *IssueListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *IssueListRequest) GetSelect() *IssueSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *IssueListRequest) SetFilters(v []*IssueFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -2618,6 +2533,21 @@ func (x *IssueListRequest) SetAfter(v string) {
 
 func (x *IssueListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *IssueListRequest) SetSelect(v *IssueSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *IssueListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *IssueListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type IssueListRequest_builder struct {
@@ -2640,6 +2570,15 @@ type IssueListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *IssueSelect
 }
 
 func (b0 IssueListRequest_builder) Build() *IssueListRequest {
@@ -2650,6 +2589,7 @@ func (b0 IssueListRequest_builder) Build() *IssueListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -2663,7 +2603,7 @@ type IssueListResponse struct {
 
 func (x *IssueListResponse) Reset() {
 	*x = IssueListResponse{}
-	mi := &file_ward_issue_svc_g_proto_msgTypes[8]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2675,7 +2615,7 @@ func (x *IssueListResponse) String() string {
 func (*IssueListResponse) ProtoMessage() {}
 
 func (x *IssueListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_issue_svc_g_proto_msgTypes[8]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2748,7 +2688,7 @@ type IssueFilter struct {
 
 func (x *IssueFilter) Reset() {
 	*x = IssueFilter{}
-	mi := &file_ward_issue_svc_g_proto_msgTypes[9]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2760,7 +2700,7 @@ func (x *IssueFilter) String() string {
 func (*IssueFilter) ProtoMessage() {}
 
 func (x *IssueFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_issue_svc_g_proto_msgTypes[9]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2947,7 +2887,7 @@ type IssueSearchRequest struct {
 
 func (x *IssueSearchRequest) Reset() {
 	*x = IssueSearchRequest{}
-	mi := &file_ward_issue_svc_g_proto_msgTypes[10]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2959,7 +2899,7 @@ func (x *IssueSearchRequest) String() string {
 func (*IssueSearchRequest) ProtoMessage() {}
 
 func (x *IssueSearchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_issue_svc_g_proto_msgTypes[10]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3128,7 +3068,7 @@ type IssueAcknowledgeRequest struct {
 
 func (x *IssueAcknowledgeRequest) Reset() {
 	*x = IssueAcknowledgeRequest{}
-	mi := &file_ward_issue_svc_g_proto_msgTypes[11]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3140,7 +3080,7 @@ func (x *IssueAcknowledgeRequest) String() string {
 func (*IssueAcknowledgeRequest) ProtoMessage() {}
 
 func (x *IssueAcknowledgeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_issue_svc_g_proto_msgTypes[11]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3210,7 +3150,7 @@ type IssueCommentRequest struct {
 
 func (x *IssueCommentRequest) Reset() {
 	*x = IssueCommentRequest{}
-	mi := &file_ward_issue_svc_g_proto_msgTypes[12]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3222,7 +3162,7 @@ func (x *IssueCommentRequest) String() string {
 func (*IssueCommentRequest) ProtoMessage() {}
 
 func (x *IssueCommentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_issue_svc_g_proto_msgTypes[12]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3292,7 +3232,7 @@ type IssueResetRequest struct {
 
 func (x *IssueResetRequest) Reset() {
 	*x = IssueResetRequest{}
-	mi := &file_ward_issue_svc_g_proto_msgTypes[13]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3304,7 +3244,7 @@ func (x *IssueResetRequest) String() string {
 func (*IssueResetRequest) ProtoMessage() {}
 
 func (x *IssueResetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_issue_svc_g_proto_msgTypes[13]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3399,7 +3339,7 @@ type IssueEventAddRequest struct {
 
 func (x *IssueEventAddRequest) Reset() {
 	*x = IssueEventAddRequest{}
-	mi := &file_ward_issue_svc_g_proto_msgTypes[14]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3411,7 +3351,7 @@ func (x *IssueEventAddRequest) String() string {
 func (*IssueEventAddRequest) ProtoMessage() {}
 
 func (x *IssueEventAddRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_issue_svc_g_proto_msgTypes[14]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3846,7 +3786,7 @@ type IssueEventGetRequest struct {
 
 func (x *IssueEventGetRequest) Reset() {
 	*x = IssueEventGetRequest{}
-	mi := &file_ward_issue_svc_g_proto_msgTypes[15]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3858,7 +3798,7 @@ func (x *IssueEventGetRequest) String() string {
 func (*IssueEventGetRequest) ProtoMessage() {}
 
 func (x *IssueEventGetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_issue_svc_g_proto_msgTypes[15]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3938,7 +3878,7 @@ type IssueEventRef struct {
 
 func (x *IssueEventRef) Reset() {
 	*x = IssueEventRef{}
-	mi := &file_ward_issue_svc_g_proto_msgTypes[16]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3950,7 +3890,7 @@ func (x *IssueEventRef) String() string {
 func (*IssueEventRef) ProtoMessage() {}
 
 func (x *IssueEventRef) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_issue_svc_g_proto_msgTypes[16]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4072,7 +4012,7 @@ func (b0 IssueEventRef_builder) Build() *IssueEventRef {
 type case_IssueEventRef_Key protoreflect.FieldNumber
 
 func (x case_IssueEventRef_Key) String() string {
-	md := file_ward_issue_svc_g_proto_msgTypes[16].Descriptor()
+	md := file_ward_issue_svc_g_proto_msgTypes[15].Descriptor()
 	if x == 0 {
 		return "not set"
 	}
@@ -4130,7 +4070,7 @@ type IssueEventSelect struct {
 
 func (x *IssueEventSelect) Reset() {
 	*x = IssueEventSelect{}
-	mi := &file_ward_issue_svc_g_proto_msgTypes[17]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4142,7 +4082,7 @@ func (x *IssueEventSelect) String() string {
 func (*IssueEventSelect) ProtoMessage() {}
 
 func (x *IssueEventSelect) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_issue_svc_g_proto_msgTypes[17]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4925,7 +4865,7 @@ type IssueEventPatchRequest struct {
 
 func (x *IssueEventPatchRequest) Reset() {
 	*x = IssueEventPatchRequest{}
-	mi := &file_ward_issue_svc_g_proto_msgTypes[18]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4937,7 +4877,7 @@ func (x *IssueEventPatchRequest) String() string {
 func (*IssueEventPatchRequest) ProtoMessage() {}
 
 func (x *IssueEventPatchRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_issue_svc_g_proto_msgTypes[18]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5697,99 +5637,6 @@ func (b0 IssueEventPatchRequest_builder) Build() *IssueEventPatchRequest {
 	return m0
 }
 
-type IssueEventApplyRequest struct {
-	state            protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Ref   *IssueEventRef         `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Patch *patchpb.Patch         `protobuf:"bytes,2,opt,name=patch"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
-}
-
-func (x *IssueEventApplyRequest) Reset() {
-	*x = IssueEventApplyRequest{}
-	mi := &file_ward_issue_svc_g_proto_msgTypes[19]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *IssueEventApplyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*IssueEventApplyRequest) ProtoMessage() {}
-
-func (x *IssueEventApplyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_issue_svc_g_proto_msgTypes[19]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-func (x *IssueEventApplyRequest) GetRef() *IssueEventRef {
-	if x != nil {
-		return x.xxx_hidden_Ref
-	}
-	return nil
-}
-
-func (x *IssueEventApplyRequest) GetPatch() *patchpb.Patch {
-	if x != nil {
-		return x.xxx_hidden_Patch
-	}
-	return nil
-}
-
-func (x *IssueEventApplyRequest) SetRef(v *IssueEventRef) {
-	x.xxx_hidden_Ref = v
-}
-
-func (x *IssueEventApplyRequest) SetPatch(v *patchpb.Patch) {
-	x.xxx_hidden_Patch = v
-}
-
-func (x *IssueEventApplyRequest) HasRef() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ref != nil
-}
-
-func (x *IssueEventApplyRequest) HasPatch() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Patch != nil
-}
-
-func (x *IssueEventApplyRequest) ClearRef() {
-	x.xxx_hidden_Ref = nil
-}
-
-func (x *IssueEventApplyRequest) ClearPatch() {
-	x.xxx_hidden_Patch = nil
-}
-
-type IssueEventApplyRequest_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	Ref   *IssueEventRef
-	Patch *patchpb.Patch
-}
-
-func (b0 IssueEventApplyRequest_builder) Build() *IssueEventApplyRequest {
-	m0 := &IssueEventApplyRequest{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Ref = b.Ref
-	x.xxx_hidden_Patch = b.Patch
-	return m0
-}
-
 type IssueEventEraseResponse struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Erased      bool                   `protobuf:"varint,1,opt,name=erased"`
@@ -5801,7 +5648,7 @@ type IssueEventEraseResponse struct {
 
 func (x *IssueEventEraseResponse) Reset() {
 	*x = IssueEventEraseResponse{}
-	mi := &file_ward_issue_svc_g_proto_msgTypes[20]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5813,7 +5660,7 @@ func (x *IssueEventEraseResponse) String() string {
 func (*IssueEventEraseResponse) ProtoMessage() {}
 
 func (x *IssueEventEraseResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_issue_svc_g_proto_msgTypes[20]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5876,13 +5723,14 @@ type IssueEventListRequest struct {
 	xxx_hidden_Size    int32                  `protobuf:"varint,2,opt,name=size"`
 	xxx_hidden_After   string                 `protobuf:"bytes,3,opt,name=after"`
 	xxx_hidden_Reverse bool                   `protobuf:"varint,4,opt,name=reverse"`
+	xxx_hidden_Select  *IssueEventSelect      `protobuf:"bytes,6,opt,name=select"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *IssueEventListRequest) Reset() {
 	*x = IssueEventListRequest{}
-	mi := &file_ward_issue_svc_g_proto_msgTypes[21]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5894,7 +5742,7 @@ func (x *IssueEventListRequest) String() string {
 func (*IssueEventListRequest) ProtoMessage() {}
 
 func (x *IssueEventListRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_issue_svc_g_proto_msgTypes[21]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5935,6 +5783,13 @@ func (x *IssueEventListRequest) GetReverse() bool {
 	return false
 }
 
+func (x *IssueEventListRequest) GetSelect() *IssueEventSelect {
+	if x != nil {
+		return x.xxx_hidden_Select
+	}
+	return nil
+}
+
 func (x *IssueEventListRequest) SetFilters(v []*IssueEventFilter) {
 	x.xxx_hidden_Filters = &v
 }
@@ -5949,6 +5804,21 @@ func (x *IssueEventListRequest) SetAfter(v string) {
 
 func (x *IssueEventListRequest) SetReverse(v bool) {
 	x.xxx_hidden_Reverse = v
+}
+
+func (x *IssueEventListRequest) SetSelect(v *IssueEventSelect) {
+	x.xxx_hidden_Select = v
+}
+
+func (x *IssueEventListRequest) HasSelect() bool {
+	if x == nil {
+		return false
+	}
+	return x.xxx_hidden_Select != nil
+}
+
+func (x *IssueEventListRequest) ClearSelect() {
+	x.xxx_hidden_Select = nil
 }
 
 type IssueEventListRequest_builder struct {
@@ -5971,6 +5841,15 @@ type IssueEventListRequest_builder struct {
 	// from the other end. A cursor is of the way it was read, so the next page
 	// carries on that way, and one of the other way is refused.
 	Reverse bool
+	// Which fields of each row to answer with, and which edges filled and how
+	// deep, as a Get's select says it. Unset is what a list answers without
+	// one. Each row is read as a Get of it with this select would read it, each
+	// edge through what the caller may see of its entity; a list costs one
+	// read for the rows and one for each edge selected, at any depth, however
+	// many rows the page holds.
+	//
+	// Field 6 in every entity: 5 is the order's, declared or not.
+	Select *IssueEventSelect
 }
 
 func (b0 IssueEventListRequest_builder) Build() *IssueEventListRequest {
@@ -5981,6 +5860,7 @@ func (b0 IssueEventListRequest_builder) Build() *IssueEventListRequest {
 	x.xxx_hidden_Size = b.Size
 	x.xxx_hidden_After = b.After
 	x.xxx_hidden_Reverse = b.Reverse
+	x.xxx_hidden_Select = b.Select
 	return m0
 }
 
@@ -5994,7 +5874,7 @@ type IssueEventListResponse struct {
 
 func (x *IssueEventListResponse) Reset() {
 	*x = IssueEventListResponse{}
-	mi := &file_ward_issue_svc_g_proto_msgTypes[22]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6006,7 +5886,7 @@ func (x *IssueEventListResponse) String() string {
 func (*IssueEventListResponse) ProtoMessage() {}
 
 func (x *IssueEventListResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_issue_svc_g_proto_msgTypes[22]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6076,7 +5956,7 @@ type IssueEventFilter struct {
 
 func (x *IssueEventFilter) Reset() {
 	*x = IssueEventFilter{}
-	mi := &file_ward_issue_svc_g_proto_msgTypes[23]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6088,7 +5968,7 @@ func (x *IssueEventFilter) String() string {
 func (*IssueEventFilter) ProtoMessage() {}
 
 func (x *IssueEventFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_issue_svc_g_proto_msgTypes[23]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6176,7 +6056,7 @@ type IssueEventFollowRequest struct {
 
 func (x *IssueEventFollowRequest) Reset() {
 	*x = IssueEventFollowRequest{}
-	mi := &file_ward_issue_svc_g_proto_msgTypes[24]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6188,7 +6068,7 @@ func (x *IssueEventFollowRequest) String() string {
 func (*IssueEventFollowRequest) ProtoMessage() {}
 
 func (x *IssueEventFollowRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_ward_issue_svc_g_proto_msgTypes[24]
+	mi := &file_ward_issue_svc_g_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6229,9 +6109,9 @@ var File_ward_issue_svc_g_proto protoreflect.FileDescriptor
 
 const file_ward_issue_svc_g_proto_rawDesc = "" +
 	"\n" +
-	"\x16ward/issue_svc.g.proto\x12\x04ward\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x11patch/patch.proto\x1a\x10ward/issue.proto\"\xb4\a\n" +
-	"\x0fIssueAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12\x19\n" +
+	"\x16ward/issue_svc.g.proto\x12\x04ward\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\x10ward/issue.proto\"\xbc\a\n" +
+	"\x0fIssueAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12\x19\n" +
 	"\x04rule\x18\b \x01(\tB\x05\xaa\x01\x02\b\x02R\x04rule\x12\x1d\n" +
 	"\x06source\x18\t \x01(\tB\x05\xaa\x01\x02\b\x02R\x06source\x12\x19\n" +
 	"\x04node\x18\n" +
@@ -6263,9 +6143,9 @@ const file_ward_issue_svc_g_proto_rawDesc = "" +
 	"\x0eout_of_service\x18\x1f \x01(\bB\x05\xaa\x01\x02\b\x02R\foutOfService\"^\n" +
 	"\x0fIssueGetRequest\x12 \n" +
 	"\x03ref\x18\x01 \x01(\v2\x0e.ward.IssueRefR\x03ref\x12)\n" +
-	"\x06select\x18\x02 \x01(\v2\x11.ward.IssueSelectR\x06select\"#\n" +
-	"\bIssueRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02idB\x05\n" +
+	"\x06select\x18\x02 \x01(\v2\x11.ward.IssueSelectR\x06select\"+\n" +
+	"\bIssueRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02idB\x05\n" +
 	"\x03key\"\xa8\x05\n" +
 	"\vIssueSelect\x12\x10\n" +
 	"\x03all\x18\x01 \x01(\bR\x03all\x12\x12\n" +
@@ -6333,17 +6213,15 @@ const file_ward_issue_svc_g_proto_rawDesc = "" +
 	"suppressed\x18: \x01(\bR\n" +
 	"suppressed\x12\x18\n" +
 	"\ashelved\x18< \x01(\bR\ashelved\x12$\n" +
-	"\x0eout_of_service\x18> \x01(\bR\foutOfService\"Y\n" +
-	"\x11IssueApplyRequest\x12 \n" +
-	"\x03ref\x18\x01 \x01(\v2\x0e.ward.IssueRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\",\n" +
+	"\x0eout_of_service\x18> \x01(\bR\foutOfService\",\n" +
 	"\x12IssueEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\x98\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xc3\x01\n" +
 	"\x10IssueListRequest\x12+\n" +
 	"\afilters\x18\x01 \x03(\v2\x11.ward.IssueFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"Q\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12)\n" +
+	"\x06select\x18\x06 \x01(\v2\x11.ward.IssueSelectR\x06select\"Q\n" +
 	"\x11IssueListResponse\x12!\n" +
 	"\x05items\x18\x01 \x03(\v2\v.ward.IssueR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x8b\x01\n" +
@@ -6369,9 +6247,9 @@ const file_ward_issue_svc_g_proto_rawDesc = "" +
 	"\acomment\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\acomment\"V\n" +
 	"\x11IssueResetRequest\x12 \n" +
 	"\x03ref\x18\x01 \x01(\v2\x0e.ward.IssueRefR\x03ref\x12\x1f\n" +
-	"\acomment\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\acomment\"\xc4\a\n" +
-	"\x14IssueEventAddRequest\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\fR\x02id\x12\x1d\n" +
+	"\acomment\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\acomment\"\xcc\a\n" +
+	"\x14IssueEventAddRequest\x12\x16\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@R\x02id\x12\x1d\n" +
 	"\x06cursor\x18\b \x01(\x03B\x05\xaa\x01\x02\b\x02R\x06cursor\x12 \n" +
 	"\bissue_id\x18\t \x01(\fB\x05\xaa\x01\x02\b\x02R\aissueId\x12\x1b\n" +
 	"\x05event\x18\n" +
@@ -6403,9 +6281,9 @@ const file_ward_issue_svc_g_proto_rawDesc = "" +
 	"\x0eout_of_service\x18! \x01(\bB\x05\xaa\x01\x02\b\x02R\foutOfService\"m\n" +
 	"\x14IssueEventGetRequest\x12%\n" +
 	"\x03ref\x18\x01 \x01(\v2\x13.ward.IssueEventRefR\x03ref\x12.\n" +
-	"\x06select\x18\x02 \x01(\v2\x16.ward.IssueEventSelectR\x06select\"B\n" +
-	"\rIssueEventRef\x12\x10\n" +
-	"\x02id\x18\x01 \x01(\fH\x00R\x02id\x12\x18\n" +
+	"\x06select\x18\x02 \x01(\v2\x16.ward.IssueEventSelectR\x06select\"J\n" +
+	"\rIssueEventRef\x12\x18\n" +
+	"\x02id\x18\x01 \x01(\fB\x06\xea\x82\x16\x02\x10@H\x00R\x02id\x12\x18\n" +
 	"\x06cursor\x18\b \x01(\x03H\x00R\x06cursorB\x05\n" +
 	"\x03key\"\xb1\x05\n" +
 	"\x10IssueEventSelect\x12\x10\n" +
@@ -6468,17 +6346,15 @@ const file_ward_issue_svc_g_proto_rawDesc = "" +
 	"suppressed\x18> \x01(\bR\n" +
 	"suppressed\x12\x18\n" +
 	"\ashelved\x18@ \x01(\bR\ashelved\x12$\n" +
-	"\x0eout_of_service\x18B \x01(\bR\foutOfService\"c\n" +
-	"\x16IssueEventApplyRequest\x12%\n" +
-	"\x03ref\x18\x01 \x01(\v2\x13.ward.IssueEventRefR\x03ref\x12\"\n" +
-	"\x05patch\x18\x02 \x01(\v2\f.patch.PatchR\x05patch\"1\n" +
+	"\x0eout_of_service\x18B \x01(\bR\foutOfService\"1\n" +
 	"\x17IssueEventEraseResponse\x12\x16\n" +
-	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xa2\x01\n" +
+	"\x06erased\x18\x01 \x01(\bR\x06erased\"\xd2\x01\n" +
 	"\x15IssueEventListRequest\x120\n" +
 	"\afilters\x18\x01 \x03(\v2\x16.ward.IssueEventFilterR\afilters\x12\x19\n" +
 	"\x04size\x18\x02 \x01(\x05B\x05\xaa\x01\x02\b\x02R\x04size\x12\x1b\n" +
 	"\x05after\x18\x03 \x01(\tB\x05\xaa\x01\x02\b\x02R\x05after\x12\x1f\n" +
-	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\"[\n" +
+	"\areverse\x18\x04 \x01(\bB\x05\xaa\x01\x02\b\x02R\areverse\x12.\n" +
+	"\x06select\x18\x06 \x01(\v2\x16.ward.IssueEventSelectR\x06select\"[\n" +
 	"\x16IssueEventListResponse\x12&\n" +
 	"\x05items\x18\x01 \x03(\v2\x10.ward.IssueEventR\x05items\x12\x19\n" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"T\n" +
@@ -6486,145 +6362,134 @@ const file_ward_issue_svc_g_proto_rawDesc = "" +
 	"\x03ref\x18\x01 \x01(\v2\x13.ward.IssueEventRefR\x03ref\x12\x19\n" +
 	"\bissue_id\x18\x02 \x01(\fR\aissueId\"6\n" +
 	"\x17IssueEventFollowRequest\x12\x1b\n" +
-	"\x05after\x18\x01 \x01(\x03B\x05\xaa\x01\x02\b\x02R\x05after2\x8d\x04\n" +
+	"\x05after\x18\x01 \x01(\x03B\x05\xaa\x01\x02\b\x02R\x05after2\xde\x03\n" +
 	"\fIssueService\x12)\n" +
 	"\x03Add\x12\x15.ward.IssueAddRequest\x1a\v.ward.Issue\x12)\n" +
 	"\x03Get\x12\x15.ward.IssueGetRequest\x1a\v.ward.Issue\x12-\n" +
-	"\x05Patch\x12\x17.ward.IssuePatchRequest\x1a\v.ward.Issue\x12-\n" +
-	"\x05Apply\x12\x17.ward.IssueApplyRequest\x1a\v.ward.Issue\x121\n" +
+	"\x05Patch\x12\x17.ward.IssuePatchRequest\x1a\v.ward.Issue\x121\n" +
 	"\x05Erase\x12\x0e.ward.IssueRef\x1a\x18.ward.IssueEraseResponse\x127\n" +
 	"\x04List\x12\x16.ward.IssueListRequest\x1a\x17.ward.IssueListResponse\x12;\n" +
 	"\x06Search\x12\x18.ward.IssueSearchRequest\x1a\x17.ward.IssueListResponse\x129\n" +
 	"\vAcknowledge\x12\x1d.ward.IssueAcknowledgeRequest\x1a\v.ward.Issue\x126\n" +
 	"\aComment\x12\x19.ward.IssueCommentRequest\x1a\x10.ward.IssueEvent\x12-\n" +
-	"\x05Reset\x12\x17.ward.IssueResetRequest\x1a\v.ward.Issue2\xac\x03\n" +
+	"\x05Reset\x12\x17.ward.IssueResetRequest\x1a\v.ward.Issue2\xf3\x02\n" +
 	"\x11IssueEventService\x123\n" +
 	"\x03Add\x12\x1a.ward.IssueEventAddRequest\x1a\x10.ward.IssueEvent\x123\n" +
 	"\x03Get\x12\x1a.ward.IssueEventGetRequest\x1a\x10.ward.IssueEvent\x127\n" +
-	"\x05Patch\x12\x1c.ward.IssueEventPatchRequest\x1a\x10.ward.IssueEvent\x127\n" +
-	"\x05Apply\x12\x1c.ward.IssueEventApplyRequest\x1a\x10.ward.IssueEvent\x12;\n" +
+	"\x05Patch\x12\x1c.ward.IssueEventPatchRequest\x1a\x10.ward.IssueEvent\x12;\n" +
 	"\x05Erase\x12\x13.ward.IssueEventRef\x1a\x1d.ward.IssueEventEraseResponse\x12A\n" +
 	"\x04List\x12\x1b.ward.IssueEventListRequest\x1a\x1c.ward.IssueEventListResponse\x12;\n" +
 	"\x06Follow\x12\x1d.ward.IssueEventFollowRequest\x1a\x10.ward.IssueEvent0\x01B\x1aZ\x18github.com/lesomnus/wardb\beditionsp\xe8\a"
 
-var file_ward_issue_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
+var file_ward_issue_svc_g_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
 var file_ward_issue_svc_g_proto_goTypes = []any{
 	(*IssueAddRequest)(nil),         // 0: ward.IssueAddRequest
 	(*IssueGetRequest)(nil),         // 1: ward.IssueGetRequest
 	(*IssueRef)(nil),                // 2: ward.IssueRef
 	(*IssueSelect)(nil),             // 3: ward.IssueSelect
 	(*IssuePatchRequest)(nil),       // 4: ward.IssuePatchRequest
-	(*IssueApplyRequest)(nil),       // 5: ward.IssueApplyRequest
-	(*IssueEraseResponse)(nil),      // 6: ward.IssueEraseResponse
-	(*IssueListRequest)(nil),        // 7: ward.IssueListRequest
-	(*IssueListResponse)(nil),       // 8: ward.IssueListResponse
-	(*IssueFilter)(nil),             // 9: ward.IssueFilter
-	(*IssueSearchRequest)(nil),      // 10: ward.IssueSearchRequest
-	(*IssueAcknowledgeRequest)(nil), // 11: ward.IssueAcknowledgeRequest
-	(*IssueCommentRequest)(nil),     // 12: ward.IssueCommentRequest
-	(*IssueResetRequest)(nil),       // 13: ward.IssueResetRequest
-	(*IssueEventAddRequest)(nil),    // 14: ward.IssueEventAddRequest
-	(*IssueEventGetRequest)(nil),    // 15: ward.IssueEventGetRequest
-	(*IssueEventRef)(nil),           // 16: ward.IssueEventRef
-	(*IssueEventSelect)(nil),        // 17: ward.IssueEventSelect
-	(*IssueEventPatchRequest)(nil),  // 18: ward.IssueEventPatchRequest
-	(*IssueEventApplyRequest)(nil),  // 19: ward.IssueEventApplyRequest
-	(*IssueEventEraseResponse)(nil), // 20: ward.IssueEventEraseResponse
-	(*IssueEventListRequest)(nil),   // 21: ward.IssueEventListRequest
-	(*IssueEventListResponse)(nil),  // 22: ward.IssueEventListResponse
-	(*IssueEventFilter)(nil),        // 23: ward.IssueEventFilter
-	(*IssueEventFollowRequest)(nil), // 24: ward.IssueEventFollowRequest
-	(*timestamppb.Timestamp)(nil),   // 25: google.protobuf.Timestamp
-	(*patchpb.Patch)(nil),           // 26: patch.Patch
-	(*Issue)(nil),                   // 27: ward.Issue
-	(*IssueEvent)(nil),              // 28: ward.IssueEvent
+	(*IssueEraseResponse)(nil),      // 5: ward.IssueEraseResponse
+	(*IssueListRequest)(nil),        // 6: ward.IssueListRequest
+	(*IssueListResponse)(nil),       // 7: ward.IssueListResponse
+	(*IssueFilter)(nil),             // 8: ward.IssueFilter
+	(*IssueSearchRequest)(nil),      // 9: ward.IssueSearchRequest
+	(*IssueAcknowledgeRequest)(nil), // 10: ward.IssueAcknowledgeRequest
+	(*IssueCommentRequest)(nil),     // 11: ward.IssueCommentRequest
+	(*IssueResetRequest)(nil),       // 12: ward.IssueResetRequest
+	(*IssueEventAddRequest)(nil),    // 13: ward.IssueEventAddRequest
+	(*IssueEventGetRequest)(nil),    // 14: ward.IssueEventGetRequest
+	(*IssueEventRef)(nil),           // 15: ward.IssueEventRef
+	(*IssueEventSelect)(nil),        // 16: ward.IssueEventSelect
+	(*IssueEventPatchRequest)(nil),  // 17: ward.IssueEventPatchRequest
+	(*IssueEventEraseResponse)(nil), // 18: ward.IssueEventEraseResponse
+	(*IssueEventListRequest)(nil),   // 19: ward.IssueEventListRequest
+	(*IssueEventListResponse)(nil),  // 20: ward.IssueEventListResponse
+	(*IssueEventFilter)(nil),        // 21: ward.IssueEventFilter
+	(*IssueEventFollowRequest)(nil), // 22: ward.IssueEventFollowRequest
+	(*timestamppb.Timestamp)(nil),   // 23: google.protobuf.Timestamp
+	(*Issue)(nil),                   // 24: ward.Issue
+	(*IssueEvent)(nil),              // 25: ward.IssueEvent
 }
 var file_ward_issue_svc_g_proto_depIdxs = []int32{
-	25, // 0: ward.IssueAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	25, // 1: ward.IssueAddRequest.date_opened:type_name -> google.protobuf.Timestamp
-	25, // 2: ward.IssueAddRequest.date_seen:type_name -> google.protobuf.Timestamp
-	25, // 3: ward.IssueAddRequest.date_cleared:type_name -> google.protobuf.Timestamp
-	25, // 4: ward.IssueAddRequest.date_closed:type_name -> google.protobuf.Timestamp
-	25, // 5: ward.IssueAddRequest.date_acked:type_name -> google.protobuf.Timestamp
-	25, // 6: ward.IssueAddRequest.date_reset:type_name -> google.protobuf.Timestamp
+	23, // 0: ward.IssueAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	23, // 1: ward.IssueAddRequest.date_opened:type_name -> google.protobuf.Timestamp
+	23, // 2: ward.IssueAddRequest.date_seen:type_name -> google.protobuf.Timestamp
+	23, // 3: ward.IssueAddRequest.date_cleared:type_name -> google.protobuf.Timestamp
+	23, // 4: ward.IssueAddRequest.date_closed:type_name -> google.protobuf.Timestamp
+	23, // 5: ward.IssueAddRequest.date_acked:type_name -> google.protobuf.Timestamp
+	23, // 6: ward.IssueAddRequest.date_reset:type_name -> google.protobuf.Timestamp
 	2,  // 7: ward.IssueGetRequest.ref:type_name -> ward.IssueRef
 	3,  // 8: ward.IssueGetRequest.select:type_name -> ward.IssueSelect
 	2,  // 9: ward.IssuePatchRequest.ref:type_name -> ward.IssueRef
-	25, // 10: ward.IssuePatchRequest.date_updated:type_name -> google.protobuf.Timestamp
-	25, // 11: ward.IssuePatchRequest.date_opened:type_name -> google.protobuf.Timestamp
-	25, // 12: ward.IssuePatchRequest.date_seen:type_name -> google.protobuf.Timestamp
-	25, // 13: ward.IssuePatchRequest.date_cleared:type_name -> google.protobuf.Timestamp
-	25, // 14: ward.IssuePatchRequest.date_closed:type_name -> google.protobuf.Timestamp
-	25, // 15: ward.IssuePatchRequest.date_acked:type_name -> google.protobuf.Timestamp
-	25, // 16: ward.IssuePatchRequest.date_reset:type_name -> google.protobuf.Timestamp
-	2,  // 17: ward.IssueApplyRequest.ref:type_name -> ward.IssueRef
-	26, // 18: ward.IssueApplyRequest.patch:type_name -> patch.Patch
-	9,  // 19: ward.IssueListRequest.filters:type_name -> ward.IssueFilter
-	27, // 20: ward.IssueListResponse.items:type_name -> ward.Issue
-	2,  // 21: ward.IssueFilter.ref:type_name -> ward.IssueRef
-	25, // 22: ward.IssueSearchRequest.date_opened_from:type_name -> google.protobuf.Timestamp
-	25, // 23: ward.IssueSearchRequest.date_opened_to:type_name -> google.protobuf.Timestamp
-	25, // 24: ward.IssueSearchRequest.date_closed_from:type_name -> google.protobuf.Timestamp
-	25, // 25: ward.IssueSearchRequest.date_closed_to:type_name -> google.protobuf.Timestamp
-	2,  // 26: ward.IssueAcknowledgeRequest.ref:type_name -> ward.IssueRef
-	2,  // 27: ward.IssueCommentRequest.ref:type_name -> ward.IssueRef
-	2,  // 28: ward.IssueResetRequest.ref:type_name -> ward.IssueRef
-	25, // 29: ward.IssueEventAddRequest.date_occurred:type_name -> google.protobuf.Timestamp
-	25, // 30: ward.IssueEventAddRequest.date_created:type_name -> google.protobuf.Timestamp
-	25, // 31: ward.IssueEventAddRequest.date_opened:type_name -> google.protobuf.Timestamp
-	25, // 32: ward.IssueEventAddRequest.date_seen:type_name -> google.protobuf.Timestamp
-	25, // 33: ward.IssueEventAddRequest.date_closed:type_name -> google.protobuf.Timestamp
-	16, // 34: ward.IssueEventGetRequest.ref:type_name -> ward.IssueEventRef
-	17, // 35: ward.IssueEventGetRequest.select:type_name -> ward.IssueEventSelect
-	16, // 36: ward.IssueEventPatchRequest.ref:type_name -> ward.IssueEventRef
-	25, // 37: ward.IssueEventPatchRequest.date_occurred:type_name -> google.protobuf.Timestamp
-	25, // 38: ward.IssueEventPatchRequest.date_opened:type_name -> google.protobuf.Timestamp
-	25, // 39: ward.IssueEventPatchRequest.date_seen:type_name -> google.protobuf.Timestamp
-	25, // 40: ward.IssueEventPatchRequest.date_closed:type_name -> google.protobuf.Timestamp
-	16, // 41: ward.IssueEventApplyRequest.ref:type_name -> ward.IssueEventRef
-	26, // 42: ward.IssueEventApplyRequest.patch:type_name -> patch.Patch
-	23, // 43: ward.IssueEventListRequest.filters:type_name -> ward.IssueEventFilter
-	28, // 44: ward.IssueEventListResponse.items:type_name -> ward.IssueEvent
-	16, // 45: ward.IssueEventFilter.ref:type_name -> ward.IssueEventRef
-	0,  // 46: ward.IssueService.Add:input_type -> ward.IssueAddRequest
-	1,  // 47: ward.IssueService.Get:input_type -> ward.IssueGetRequest
-	4,  // 48: ward.IssueService.Patch:input_type -> ward.IssuePatchRequest
-	5,  // 49: ward.IssueService.Apply:input_type -> ward.IssueApplyRequest
-	2,  // 50: ward.IssueService.Erase:input_type -> ward.IssueRef
-	7,  // 51: ward.IssueService.List:input_type -> ward.IssueListRequest
-	10, // 52: ward.IssueService.Search:input_type -> ward.IssueSearchRequest
-	11, // 53: ward.IssueService.Acknowledge:input_type -> ward.IssueAcknowledgeRequest
-	12, // 54: ward.IssueService.Comment:input_type -> ward.IssueCommentRequest
-	13, // 55: ward.IssueService.Reset:input_type -> ward.IssueResetRequest
-	14, // 56: ward.IssueEventService.Add:input_type -> ward.IssueEventAddRequest
-	15, // 57: ward.IssueEventService.Get:input_type -> ward.IssueEventGetRequest
-	18, // 58: ward.IssueEventService.Patch:input_type -> ward.IssueEventPatchRequest
-	19, // 59: ward.IssueEventService.Apply:input_type -> ward.IssueEventApplyRequest
-	16, // 60: ward.IssueEventService.Erase:input_type -> ward.IssueEventRef
-	21, // 61: ward.IssueEventService.List:input_type -> ward.IssueEventListRequest
-	24, // 62: ward.IssueEventService.Follow:input_type -> ward.IssueEventFollowRequest
-	27, // 63: ward.IssueService.Add:output_type -> ward.Issue
-	27, // 64: ward.IssueService.Get:output_type -> ward.Issue
-	27, // 65: ward.IssueService.Patch:output_type -> ward.Issue
-	27, // 66: ward.IssueService.Apply:output_type -> ward.Issue
-	6,  // 67: ward.IssueService.Erase:output_type -> ward.IssueEraseResponse
-	8,  // 68: ward.IssueService.List:output_type -> ward.IssueListResponse
-	8,  // 69: ward.IssueService.Search:output_type -> ward.IssueListResponse
-	27, // 70: ward.IssueService.Acknowledge:output_type -> ward.Issue
-	28, // 71: ward.IssueService.Comment:output_type -> ward.IssueEvent
-	27, // 72: ward.IssueService.Reset:output_type -> ward.Issue
-	28, // 73: ward.IssueEventService.Add:output_type -> ward.IssueEvent
-	28, // 74: ward.IssueEventService.Get:output_type -> ward.IssueEvent
-	28, // 75: ward.IssueEventService.Patch:output_type -> ward.IssueEvent
-	28, // 76: ward.IssueEventService.Apply:output_type -> ward.IssueEvent
-	20, // 77: ward.IssueEventService.Erase:output_type -> ward.IssueEventEraseResponse
-	22, // 78: ward.IssueEventService.List:output_type -> ward.IssueEventListResponse
-	28, // 79: ward.IssueEventService.Follow:output_type -> ward.IssueEvent
-	63, // [63:80] is the sub-list for method output_type
-	46, // [46:63] is the sub-list for method input_type
-	46, // [46:46] is the sub-list for extension type_name
-	46, // [46:46] is the sub-list for extension extendee
-	0,  // [0:46] is the sub-list for field type_name
+	23, // 10: ward.IssuePatchRequest.date_updated:type_name -> google.protobuf.Timestamp
+	23, // 11: ward.IssuePatchRequest.date_opened:type_name -> google.protobuf.Timestamp
+	23, // 12: ward.IssuePatchRequest.date_seen:type_name -> google.protobuf.Timestamp
+	23, // 13: ward.IssuePatchRequest.date_cleared:type_name -> google.protobuf.Timestamp
+	23, // 14: ward.IssuePatchRequest.date_closed:type_name -> google.protobuf.Timestamp
+	23, // 15: ward.IssuePatchRequest.date_acked:type_name -> google.protobuf.Timestamp
+	23, // 16: ward.IssuePatchRequest.date_reset:type_name -> google.protobuf.Timestamp
+	8,  // 17: ward.IssueListRequest.filters:type_name -> ward.IssueFilter
+	3,  // 18: ward.IssueListRequest.select:type_name -> ward.IssueSelect
+	24, // 19: ward.IssueListResponse.items:type_name -> ward.Issue
+	2,  // 20: ward.IssueFilter.ref:type_name -> ward.IssueRef
+	23, // 21: ward.IssueSearchRequest.date_opened_from:type_name -> google.protobuf.Timestamp
+	23, // 22: ward.IssueSearchRequest.date_opened_to:type_name -> google.protobuf.Timestamp
+	23, // 23: ward.IssueSearchRequest.date_closed_from:type_name -> google.protobuf.Timestamp
+	23, // 24: ward.IssueSearchRequest.date_closed_to:type_name -> google.protobuf.Timestamp
+	2,  // 25: ward.IssueAcknowledgeRequest.ref:type_name -> ward.IssueRef
+	2,  // 26: ward.IssueCommentRequest.ref:type_name -> ward.IssueRef
+	2,  // 27: ward.IssueResetRequest.ref:type_name -> ward.IssueRef
+	23, // 28: ward.IssueEventAddRequest.date_occurred:type_name -> google.protobuf.Timestamp
+	23, // 29: ward.IssueEventAddRequest.date_created:type_name -> google.protobuf.Timestamp
+	23, // 30: ward.IssueEventAddRequest.date_opened:type_name -> google.protobuf.Timestamp
+	23, // 31: ward.IssueEventAddRequest.date_seen:type_name -> google.protobuf.Timestamp
+	23, // 32: ward.IssueEventAddRequest.date_closed:type_name -> google.protobuf.Timestamp
+	15, // 33: ward.IssueEventGetRequest.ref:type_name -> ward.IssueEventRef
+	16, // 34: ward.IssueEventGetRequest.select:type_name -> ward.IssueEventSelect
+	15, // 35: ward.IssueEventPatchRequest.ref:type_name -> ward.IssueEventRef
+	23, // 36: ward.IssueEventPatchRequest.date_occurred:type_name -> google.protobuf.Timestamp
+	23, // 37: ward.IssueEventPatchRequest.date_opened:type_name -> google.protobuf.Timestamp
+	23, // 38: ward.IssueEventPatchRequest.date_seen:type_name -> google.protobuf.Timestamp
+	23, // 39: ward.IssueEventPatchRequest.date_closed:type_name -> google.protobuf.Timestamp
+	21, // 40: ward.IssueEventListRequest.filters:type_name -> ward.IssueEventFilter
+	16, // 41: ward.IssueEventListRequest.select:type_name -> ward.IssueEventSelect
+	25, // 42: ward.IssueEventListResponse.items:type_name -> ward.IssueEvent
+	15, // 43: ward.IssueEventFilter.ref:type_name -> ward.IssueEventRef
+	0,  // 44: ward.IssueService.Add:input_type -> ward.IssueAddRequest
+	1,  // 45: ward.IssueService.Get:input_type -> ward.IssueGetRequest
+	4,  // 46: ward.IssueService.Patch:input_type -> ward.IssuePatchRequest
+	2,  // 47: ward.IssueService.Erase:input_type -> ward.IssueRef
+	6,  // 48: ward.IssueService.List:input_type -> ward.IssueListRequest
+	9,  // 49: ward.IssueService.Search:input_type -> ward.IssueSearchRequest
+	10, // 50: ward.IssueService.Acknowledge:input_type -> ward.IssueAcknowledgeRequest
+	11, // 51: ward.IssueService.Comment:input_type -> ward.IssueCommentRequest
+	12, // 52: ward.IssueService.Reset:input_type -> ward.IssueResetRequest
+	13, // 53: ward.IssueEventService.Add:input_type -> ward.IssueEventAddRequest
+	14, // 54: ward.IssueEventService.Get:input_type -> ward.IssueEventGetRequest
+	17, // 55: ward.IssueEventService.Patch:input_type -> ward.IssueEventPatchRequest
+	15, // 56: ward.IssueEventService.Erase:input_type -> ward.IssueEventRef
+	19, // 57: ward.IssueEventService.List:input_type -> ward.IssueEventListRequest
+	22, // 58: ward.IssueEventService.Follow:input_type -> ward.IssueEventFollowRequest
+	24, // 59: ward.IssueService.Add:output_type -> ward.Issue
+	24, // 60: ward.IssueService.Get:output_type -> ward.Issue
+	24, // 61: ward.IssueService.Patch:output_type -> ward.Issue
+	5,  // 62: ward.IssueService.Erase:output_type -> ward.IssueEraseResponse
+	7,  // 63: ward.IssueService.List:output_type -> ward.IssueListResponse
+	7,  // 64: ward.IssueService.Search:output_type -> ward.IssueListResponse
+	24, // 65: ward.IssueService.Acknowledge:output_type -> ward.Issue
+	25, // 66: ward.IssueService.Comment:output_type -> ward.IssueEvent
+	24, // 67: ward.IssueService.Reset:output_type -> ward.Issue
+	25, // 68: ward.IssueEventService.Add:output_type -> ward.IssueEvent
+	25, // 69: ward.IssueEventService.Get:output_type -> ward.IssueEvent
+	25, // 70: ward.IssueEventService.Patch:output_type -> ward.IssueEvent
+	18, // 71: ward.IssueEventService.Erase:output_type -> ward.IssueEventEraseResponse
+	20, // 72: ward.IssueEventService.List:output_type -> ward.IssueEventListResponse
+	25, // 73: ward.IssueEventService.Follow:output_type -> ward.IssueEvent
+	59, // [59:74] is the sub-list for method output_type
+	44, // [44:59] is the sub-list for method input_type
+	44, // [44:44] is the sub-list for extension type_name
+	44, // [44:44] is the sub-list for extension extendee
+	0,  // [0:44] is the sub-list for field type_name
 }
 
 func init() { file_ward_issue_svc_g_proto_init() }
@@ -6636,7 +6501,7 @@ func file_ward_issue_svc_g_proto_init() {
 	file_ward_issue_svc_g_proto_msgTypes[2].OneofWrappers = []any{
 		(*issueRef_Id)(nil),
 	}
-	file_ward_issue_svc_g_proto_msgTypes[16].OneofWrappers = []any{
+	file_ward_issue_svc_g_proto_msgTypes[15].OneofWrappers = []any{
 		(*issueEventRef_Id)(nil),
 		(*issueEventRef_Cursor)(nil),
 	}
@@ -6646,7 +6511,7 @@ func file_ward_issue_svc_g_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_ward_issue_svc_g_proto_rawDesc), len(file_ward_issue_svc_g_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   25,
+			NumMessages:   23,
 			NumExtensions: 0,
 			NumServices:   2,
 		},

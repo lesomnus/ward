@@ -25,7 +25,6 @@ const (
 	CheckpointService_Add_FullMethodName   = "/ward.CheckpointService/Add"
 	CheckpointService_Get_FullMethodName   = "/ward.CheckpointService/Get"
 	CheckpointService_Patch_FullMethodName = "/ward.CheckpointService/Patch"
-	CheckpointService_Apply_FullMethodName = "/ward.CheckpointService/Apply"
 	CheckpointService_Erase_FullMethodName = "/ward.CheckpointService/Erase"
 )
 
@@ -39,8 +38,6 @@ type CheckpointServiceClient interface {
 	Get(ctx context.Context, in *CheckpointGetRequest, opts ...grpc.CallOption) (*Checkpoint, error)
 	// Patch updates an existing Checkpoint
 	Patch(ctx context.Context, in *CheckpointPatchRequest, opts ...grpc.CallOption) (*Checkpoint, error)
-	// Apply applies a patch document to an existing Checkpoint
-	Apply(ctx context.Context, in *CheckpointApplyRequest, opts ...grpc.CallOption) (*Checkpoint, error)
 	// Erase deletes a Checkpoint
 	Erase(ctx context.Context, in *CheckpointRef, opts ...grpc.CallOption) (*CheckpointEraseResponse, error)
 }
@@ -83,16 +80,6 @@ func (c *checkpointServiceClient) Patch(ctx context.Context, in *CheckpointPatch
 	return out, nil
 }
 
-func (c *checkpointServiceClient) Apply(ctx context.Context, in *CheckpointApplyRequest, opts ...grpc.CallOption) (*Checkpoint, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(Checkpoint)
-	err := c.cc.Invoke(ctx, CheckpointService_Apply_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 func (c *checkpointServiceClient) Erase(ctx context.Context, in *CheckpointRef, opts ...grpc.CallOption) (*CheckpointEraseResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CheckpointEraseResponse)
@@ -113,8 +100,6 @@ type CheckpointServiceServer interface {
 	Get(context.Context, *CheckpointGetRequest) (*Checkpoint, error)
 	// Patch updates an existing Checkpoint
 	Patch(context.Context, *CheckpointPatchRequest) (*Checkpoint, error)
-	// Apply applies a patch document to an existing Checkpoint
-	Apply(context.Context, *CheckpointApplyRequest) (*Checkpoint, error)
 	// Erase deletes a Checkpoint
 	Erase(context.Context, *CheckpointRef) (*CheckpointEraseResponse, error)
 	mustEmbedUnimplementedCheckpointServiceServer()
@@ -135,9 +120,6 @@ func (UnimplementedCheckpointServiceServer) Get(context.Context, *CheckpointGetR
 }
 func (UnimplementedCheckpointServiceServer) Patch(context.Context, *CheckpointPatchRequest) (*Checkpoint, error) {
 	return nil, status.Error(codes.Unimplemented, "method Patch not implemented")
-}
-func (UnimplementedCheckpointServiceServer) Apply(context.Context, *CheckpointApplyRequest) (*Checkpoint, error) {
-	return nil, status.Error(codes.Unimplemented, "method Apply not implemented")
 }
 func (UnimplementedCheckpointServiceServer) Erase(context.Context, *CheckpointRef) (*CheckpointEraseResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Erase not implemented")
@@ -217,24 +199,6 @@ func _CheckpointService_Patch_Handler(srv interface{}, ctx context.Context, dec 
 	return interceptor(ctx, in, info, handler)
 }
 
-func _CheckpointService_Apply_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(CheckpointApplyRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(CheckpointServiceServer).Apply(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: CheckpointService_Apply_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(CheckpointServiceServer).Apply(ctx, req.(*CheckpointApplyRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 func _CheckpointService_Erase_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(CheckpointRef)
 	if err := dec(in); err != nil {
@@ -271,10 +235,6 @@ var CheckpointService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Patch",
 			Handler:    _CheckpointService_Patch_Handler,
-		},
-		{
-			MethodName: "Apply",
-			Handler:    _CheckpointService_Apply_Handler,
 		},
 		{
 			MethodName: "Erase",

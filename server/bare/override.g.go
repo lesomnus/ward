@@ -9,9 +9,7 @@ import (
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	ward "github.com/lesomnus/ward"
 	ent "github.com/lesomnus/ward/internal/ent"
-	override "github.com/lesomnus/ward/internal/ent/override"
 	predicate "github.com/lesomnus/ward/internal/ent/predicate"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -21,7 +19,12 @@ import (
 	codes "google.golang.org/grpc/codes"
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
+	time "time"
 	uuid "uuid"
+)
+
+import (
+	entOverride "github.com/lesomnus/ward/internal/ent/override"
 )
 
 type OverrideServiceServer struct {
@@ -34,11 +37,14 @@ type OverrideServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewOverrideServiceServer(db *ent.Client, opts ...Option) ward.OverrideServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return OverrideServiceServer{Store: s.Store}
 }
@@ -70,7 +76,7 @@ func OverrideNarrow(ctx context.Context, scope Scope, p predicate.Override) (pre
 	case 1:
 		return ps[0], nil
 	default:
-		return override.And(ps...), nil
+		return entOverride.And(ps...), nil
 	}
 }
 
@@ -94,6 +100,26 @@ func (s OverrideServiceServer) image(v *ward.Override) *ward.Override {
 	}
 	out := proto.Clone(v).(*ward.Override)
 	return out
+}
+func (s OverrideServiceServer) stamp(ctx context.Context, p predicate.Override) (time.Time, error) {
+	q := s.Db.Override.Query().Where(p).Select(entOverride.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
 }
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
@@ -120,11 +146,11 @@ func (st OverrideServiceServer) create(ctx context.Context, req *ward.OverrideAd
 	q.SetKey(req.GetKey())
 	q.SetKind(req.GetKind())
 	if req.HasDateUnshelve() {
-		q.SetDateUnshelve(req.GetDateUnshelve().AsTime())
+		q.SetDateUnshelve(written(req.GetDateUnshelve().AsTime()))
 	}
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -133,7 +159,10 @@ func (st OverrideServiceServer) create(ctx context.Context, req *ward.OverrideAd
 }
 
 func (s OverrideServiceServer) Add(ctx context.Context, req *ward.OverrideAddRequest) (*ward.Override, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -148,7 +177,7 @@ func (s OverrideServiceServer) Add(ctx context.Context, req *ward.OverrideAddReq
 	}
 
 	var stored *ent.Override
-	if snapshotOptions(s.Rec, ward.OverrideService_Add_FullMethodName).Value {
+	if s.images(ward.OverrideService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -174,10 +203,11 @@ func (s OverrideServiceServer) Add(ctx context.Context, req *ward.OverrideAddReq
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    ward.OverrideService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "ward.Override",
+		By:     ward.OverrideService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -221,17 +251,15 @@ func (s overrideAddRuled) Add(ctx context.Context, req *ward.OverrideAddRequest)
 }
 
 func (s OverrideServiceServer) Get(ctx context.Context, req *ward.OverrideGetRequest) (*ward.Override, error) {
-	p, err := OverridePick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := OverridePickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
 
 	q := s.Db.Override.Query().Where(p)
-	OverrideSelectInit(q, req.GetSelect())
+	if err := OverrideSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -244,60 +272,71 @@ func (s OverrideServiceServer) Get(ctx context.Context, req *ward.OverrideGetReq
 }
 
 func selectOverrideKey(q *ent.OverrideQuery) {
-	q.Select(override.FieldId)
+	q.Select(entOverride.FieldId)
 }
 
 func OverrideSelectedFields(m *ward.OverrideSelect) []string {
 	if m.GetAll() {
-		return override.Columns
+		return entOverride.Columns
 	}
 
-	vs := make([]string, 0, len(override.Columns))
+	vs := make([]string, 0, len(entOverride.Columns))
 	{
-		vs = append(vs, override.FieldId)
+		vs = append(vs, entOverride.FieldId)
 	}
 	if m.GetRule() {
-		vs = append(vs, override.FieldRule)
+		vs = append(vs, entOverride.FieldRule)
 	}
 	if m.GetNode() {
-		vs = append(vs, override.FieldNode)
+		vs = append(vs, entOverride.FieldNode)
 	}
 	if m.GetKey() {
-		vs = append(vs, override.FieldKey)
+		vs = append(vs, entOverride.FieldKey)
 	}
 	if m.GetKind() {
-		vs = append(vs, override.FieldKind)
+		vs = append(vs, entOverride.FieldKind)
 	}
 	if m.GetDateUnshelve() {
-		vs = append(vs, override.FieldDateUnshelve)
+		vs = append(vs, entOverride.FieldDateUnshelve)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, override.FieldDateUpdated)
+		vs = append(vs, entOverride.FieldDateUpdated)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, override.FieldDateCreated)
+		vs = append(vs, entOverride.FieldDateCreated)
 	}
 	if m.GetComment() {
-		vs = append(vs, override.FieldComment)
+		vs = append(vs, entOverride.FieldComment)
 	}
 
 	return vs
 }
 
-func OverrideSelect(q *ent.OverrideQuery, m *ward.OverrideSelect) {
+// OverrideSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func OverrideSelect(ctx context.Context, scope Scope, q *ent.OverrideQuery, m *ward.OverrideSelect) error {
 	if !m.GetAll() {
 		fields := OverrideSelectedFields(m)
 		q.Select(fields...)
 	}
+	return nil
 }
 
-func OverrideSelectInit(q *ent.OverrideQuery, m *ward.OverrideSelect) {
+// OverrideSelectInit is [OverrideSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func OverrideSelectInit(ctx context.Context, scope Scope, q *ent.OverrideQuery, m *ward.OverrideSelect) error {
 	if m != nil {
-		OverrideSelect(q, m)
+		return OverrideSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s OverrideServiceServer) Patch(ctx context.Context, req *ward.OverridePatchRequest) (*ward.Override, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(overrideOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -344,13 +383,25 @@ func OverrideGetKey(ctx context.Context, db *ent.Client, ref *ward.OverrideRef) 
 var overrideOrmEntity = ormpatch.MustEntityOf(ward.File_ward_override_proto, "Override")
 
 var overridePatchColumns = entpatch.Columns{
-	1: override.FieldId, 8: override.FieldRule, 9: override.FieldNode, 10: override.FieldKey, 11: override.FieldKind, 12: override.FieldDateUnshelve, 13: override.FieldDateUpdated, 15: override.FieldDateCreated, 16: override.FieldComment}
+	1: entOverride.FieldId, 8: entOverride.FieldRule, 9: entOverride.FieldNode, 10: entOverride.FieldKey, 11: entOverride.FieldKind, 12: entOverride.FieldDateUnshelve, 13: entOverride.FieldDateUpdated, 15: entOverride.FieldDateCreated, 16: entOverride.FieldComment}
 
-func (s OverrideServiceServer) Apply(ctx context.Context, req *ward.OverrideApplyRequest) (*ward.Override, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
+func (s OverrideServiceServer) key(ctx context.Context, db *ent.Client, ref *ward.OverrideRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return OverrideGetKey(ctx, db, ref)
 	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), ward.OverrideService_Apply_FullMethodName)
+	var z uuid.UUID
+	p, err := OverridePickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Override.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Override not found")
+		}
+		return z, err
+	}
+	return v, nil
 }
 
 func (s OverrideServiceServer) apply(ctx context.Context, ref *ward.OverrideRef, doc *patchpb.Patch, by string) (*ward.Override, error) {
@@ -364,6 +415,14 @@ func (s OverrideServiceServer) apply(ctx context.Context, ref *ward.OverrideRef,
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 12, 13, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, overridePatchColumns, s.Db.Dialect())
@@ -374,7 +433,7 @@ func (s OverrideServiceServer) apply(ctx context.Context, ref *ward.OverrideRef,
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -383,19 +442,19 @@ func (s OverrideServiceServer) apply(ctx context.Context, ref *ward.OverrideRef,
 	st := s
 	st.Db = tx.Db
 
-	k, err := OverrideGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
 	at := &ward.OverrideRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, override.IdEQ(k))
+	p, err := s.narrow(ctx, entOverride.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
 
 	var previous *ward.Override
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -430,7 +489,11 @@ func (s OverrideServiceServer) apply(ctx context.Context, ref *ward.OverrideRef,
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -464,7 +527,8 @@ func (s OverrideServiceServer) apply(ctx context.Context, ref *ward.OverrideRef,
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "ward.Override",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -481,16 +545,15 @@ func (s OverrideServiceServer) apply(ctx context.Context, ref *ward.OverrideRef,
 }
 
 func (s OverrideServiceServer) Erase(ctx context.Context, req *ward.OverrideRef) (*ward.OverrideEraseResponse, error) {
-	p, err := OverridePick(req)
-	if err != nil {
-		return nil, err
+	if s.admission != nil {
+		ctx = request(ctx, req)
 	}
-	p, err = s.narrow(ctx, p)
+	p, err := OverridePickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -501,14 +564,14 @@ func (s OverrideServiceServer) Erase(ctx context.Context, req *ward.OverrideRef)
 
 	var k any
 	var previous *ward.Override
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, ward.OverrideService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(ward.OverrideService_Erase_FullMethodName)
 		var v *ent.Override
 		var err error
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.Override.Query().Where(p).Select(override.FieldId).Only(ctx)
+			v, err = st.Db.Override.Query().Where(p).Select(entOverride.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -521,16 +584,20 @@ func (s OverrideServiceServer) Erase(ctx context.Context, req *ward.OverrideRef)
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = override.And(p, override.IdEQ(v.Id))
+		p = entOverride.And(p, entOverride.IdEQ(v.Id))
 	}
 
 	tx.Writing()
 	n, err := st.Db.Override.Delete().Where(p).Exec(ctx)
 	if err != nil {
+		if err, ok := err.(*ent.ConstraintError); ok && sqlgraph.IsForeignKeyConstraintError(err) {
+			return nil, status.Error(codes.FailedPrecondition, "Override is still named by another row and cannot be erased")
+		}
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "ward.Override",
 			By:       ward.OverrideService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,
@@ -553,11 +620,23 @@ func OverridePick(req *ward.OverrideRef) (predicate.Override, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return override.IdEQ(v), nil
+			return entOverride.IdEQ(v), nil
 		}
 	case ward.OverrideRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Override")
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// OverridePickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Override is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func OverridePickWithin(ctx context.Context, scope Scope, req *ward.OverrideRef) (predicate.Override, error) {
+	p, err := OverridePick(req)
+	if err != nil {
+		return nil, err
+	}
+	return OverrideNarrow(ctx, scope, p)
 }

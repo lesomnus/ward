@@ -9,21 +9,33 @@ import (
 	"reflect"
 	"sync"
 
-	"github.com/lesomnus/ward/internal/ent/access"
-	"github.com/lesomnus/ward/internal/ent/archived"
-	"github.com/lesomnus/ward/internal/ent/audit"
-	"github.com/lesomnus/ward/internal/ent/checkpoint"
-	"github.com/lesomnus/ward/internal/ent/holder"
-	"github.com/lesomnus/ward/internal/ent/issue"
-	"github.com/lesomnus/ward/internal/ent/issueevent"
-	"github.com/lesomnus/ward/internal/ent/outbox"
-	"github.com/lesomnus/ward/internal/ent/override"
-	"github.com/lesomnus/ward/internal/ent/owed"
-	"github.com/lesomnus/ward/internal/ent/rowseal"
-	"github.com/lesomnus/ward/internal/ent/tenant"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
+
+	entaccess "github.com/lesomnus/ward/internal/ent/access"
+
+	entarchived "github.com/lesomnus/ward/internal/ent/archived"
+
+	entaudit "github.com/lesomnus/ward/internal/ent/audit"
+
+	entcheckpoint "github.com/lesomnus/ward/internal/ent/checkpoint"
+
+	entholder "github.com/lesomnus/ward/internal/ent/holder"
+
+	entissue "github.com/lesomnus/ward/internal/ent/issue"
+
+	entissueevent "github.com/lesomnus/ward/internal/ent/issueevent"
+
+	entoutbox "github.com/lesomnus/ward/internal/ent/outbox"
+
+	entoverride "github.com/lesomnus/ward/internal/ent/override"
+
+	entowed "github.com/lesomnus/ward/internal/ent/owed"
+
+	entrowseal "github.com/lesomnus/ward/internal/ent/rowseal"
+
+	enttenant "github.com/lesomnus/ward/internal/ent/tenant"
 )
 
 // ent aliases to avoid import conflicts in user's code.
@@ -84,18 +96,18 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			access.Table:     access.ValidColumn,
-			archived.Table:   archived.ValidColumn,
-			audit.Table:      audit.ValidColumn,
-			checkpoint.Table: checkpoint.ValidColumn,
-			holder.Table:     holder.ValidColumn,
-			issue.Table:      issue.ValidColumn,
-			issueevent.Table: issueevent.ValidColumn,
-			outbox.Table:     outbox.ValidColumn,
-			override.Table:   override.ValidColumn,
-			owed.Table:       owed.ValidColumn,
-			rowseal.Table:    rowseal.ValidColumn,
-			tenant.Table:     tenant.ValidColumn,
+			entaccess.Table:     entaccess.ValidColumn,
+			entarchived.Table:   entarchived.ValidColumn,
+			entaudit.Table:      entaudit.ValidColumn,
+			entcheckpoint.Table: entcheckpoint.ValidColumn,
+			entholder.Table:     entholder.ValidColumn,
+			entissue.Table:      entissue.ValidColumn,
+			entissueevent.Table: entissueevent.ValidColumn,
+			entoutbox.Table:     entoutbox.ValidColumn,
+			entoverride.Table:   entoverride.ValidColumn,
+			entowed.Table:       entowed.ValidColumn,
+			entrowseal.Table:    entrowseal.ValidColumn,
+			enttenant.Table:     enttenant.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)
