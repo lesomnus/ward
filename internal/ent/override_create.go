@@ -9,7 +9,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/ward/internal/ent/override"
+	entoverride "github.com/lesomnus/ward/internal/ent/override"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -181,11 +181,11 @@ func (_c *OverrideCreate) sqlSave(ctx context.Context) (*Override, error) {
 func (_c *OverrideCreate) createSpec() (*Override, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Override{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(override.Table, sqlgraph.NewFieldSpec(override.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entoverride.Table, sqlgraph.NewFieldSpec(entoverride.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Override{config: _c.config}
-		_spec.Returning = override.Columns
+		_spec.Returning = entoverride.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -200,35 +200,35 @@ func (_c *OverrideCreate) createSpec() (*Override, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.Rule(); ok {
-		_spec.SetField(override.FieldRule, field.TypeString, value)
+		_spec.SetField(entoverride.FieldRule, field.TypeString, value)
 		_node.Rule = value
 	}
 	if value, ok := _c.mutation.Node(); ok {
-		_spec.SetField(override.FieldNode, field.TypeString, value)
+		_spec.SetField(entoverride.FieldNode, field.TypeString, value)
 		_node.Node = value
 	}
 	if value, ok := _c.mutation.Key(); ok {
-		_spec.SetField(override.FieldKey, field.TypeString, value)
+		_spec.SetField(entoverride.FieldKey, field.TypeString, value)
 		_node.Key = value
 	}
 	if value, ok := _c.mutation.Kind(); ok {
-		_spec.SetField(override.FieldKind, field.TypeString, value)
+		_spec.SetField(entoverride.FieldKind, field.TypeString, value)
 		_node.Kind = value
 	}
 	if value, ok := _c.mutation.DateUnshelve(); ok {
-		_spec.SetField(override.FieldDateUnshelve, field.TypeTime, value)
+		_spec.SetField(entoverride.FieldDateUnshelve, field.TypeTime, value)
 		_node.DateUnshelve = &value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(override.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entoverride.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(override.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entoverride.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	if value, ok := _c.mutation.Comment(); ok {
-		_spec.SetField(override.FieldComment, field.TypeString, value)
+		_spec.SetField(entoverride.FieldComment, field.TypeString, value)
 		_node.Comment = value
 	}
 	return _node, _spec

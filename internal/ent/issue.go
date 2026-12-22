@@ -8,7 +8,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/ward/internal/ent/issue"
+	entissue "github.com/lesomnus/ward/internal/ent/issue"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -72,15 +72,15 @@ func (*Issue) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case issue.FieldAttention, issue.FieldAcked, issue.FieldSuppressed, issue.FieldShelved, issue.FieldOutOfService:
+		case entissue.FieldAttention, entissue.FieldAcked, entissue.FieldSuppressed, entissue.FieldShelved, entissue.FieldOutOfService:
 			values[i] = new(sql.NullBool)
-		case issue.FieldCount, issue.FieldRestarts:
+		case entissue.FieldCount, entissue.FieldRestarts:
 			values[i] = new(sql.NullInt64)
-		case issue.FieldRule, issue.FieldSource, issue.FieldNode, issue.FieldKey, issue.FieldSeverity, issue.FieldState, issue.FieldLevel, issue.FieldCloseReason:
+		case entissue.FieldRule, entissue.FieldSource, entissue.FieldNode, entissue.FieldKey, entissue.FieldSeverity, entissue.FieldState, entissue.FieldLevel, entissue.FieldCloseReason:
 			values[i] = new(sql.NullString)
-		case issue.FieldDateUpdated, issue.FieldDateCreated, issue.FieldDateOpened, issue.FieldDateSeen, issue.FieldDateCleared, issue.FieldDateClosed, issue.FieldDateAcked, issue.FieldDateReset:
+		case entissue.FieldDateUpdated, entissue.FieldDateCreated, entissue.FieldDateOpened, entissue.FieldDateSeen, entissue.FieldDateCleared, entissue.FieldDateClosed, entissue.FieldDateAcked, entissue.FieldDateReset:
 			values[i] = new(sql.NullTime)
-		case issue.FieldId:
+		case entissue.FieldId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -97,149 +97,149 @@ func (_m *Issue) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case issue.FieldId:
+		case entissue.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case issue.FieldRule:
+		case entissue.FieldRule:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field rule", values[i])
 			} else if value.Valid {
 				_m.Rule = value.String
 			}
-		case issue.FieldSource:
+		case entissue.FieldSource:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field source", values[i])
 			} else if value.Valid {
 				_m.Source = value.String
 			}
-		case issue.FieldNode:
+		case entissue.FieldNode:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field node", values[i])
 			} else if value.Valid {
 				_m.Node = value.String
 			}
-		case issue.FieldKey:
+		case entissue.FieldKey:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field key", values[i])
 			} else if value.Valid {
 				_m.Key = value.String
 			}
-		case issue.FieldSeverity:
+		case entissue.FieldSeverity:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field severity", values[i])
 			} else if value.Valid {
 				_m.Severity = value.String
 			}
-		case issue.FieldDateUpdated:
+		case entissue.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case issue.FieldDateCreated:
+		case entissue.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {
 				_m.DateCreated = value.Time
 			}
-		case issue.FieldState:
+		case entissue.FieldState:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field state", values[i])
 			} else if value.Valid {
 				_m.State = value.String
 			}
-		case issue.FieldLevel:
+		case entissue.FieldLevel:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field level", values[i])
 			} else if value.Valid {
 				_m.Level = value.String
 			}
-		case issue.FieldDateOpened:
+		case entissue.FieldDateOpened:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_opened", values[i])
 			} else if value.Valid {
 				_m.DateOpened = value.Time
 			}
-		case issue.FieldDateSeen:
+		case entissue.FieldDateSeen:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_seen", values[i])
 			} else if value.Valid {
 				_m.DateSeen = value.Time
 			}
-		case issue.FieldDateCleared:
+		case entissue.FieldDateCleared:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_cleared", values[i])
 			} else if value.Valid {
 				_m.DateCleared = new(time.Time)
 				*_m.DateCleared = value.Time
 			}
-		case issue.FieldDateClosed:
+		case entissue.FieldDateClosed:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_closed", values[i])
 			} else if value.Valid {
 				_m.DateClosed = new(time.Time)
 				*_m.DateClosed = value.Time
 			}
-		case issue.FieldCloseReason:
+		case entissue.FieldCloseReason:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field close_reason", values[i])
 			} else if value.Valid {
 				_m.CloseReason = value.String
 			}
-		case issue.FieldCount:
+		case entissue.FieldCount:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field count", values[i])
 			} else if value.Valid {
 				_m.Count = value.Int64
 			}
-		case issue.FieldRestarts:
+		case entissue.FieldRestarts:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field restarts", values[i])
 			} else if value.Valid {
 				_m.Restarts = value.Int64
 			}
-		case issue.FieldAttention:
+		case entissue.FieldAttention:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field attention", values[i])
 			} else if value.Valid {
 				_m.Attention = value.Bool
 			}
-		case issue.FieldAcked:
+		case entissue.FieldAcked:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field acked", values[i])
 			} else if value.Valid {
 				_m.Acked = value.Bool
 			}
-		case issue.FieldDateAcked:
+		case entissue.FieldDateAcked:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_acked", values[i])
 			} else if value.Valid {
 				_m.DateAcked = new(time.Time)
 				*_m.DateAcked = value.Time
 			}
-		case issue.FieldDateReset:
+		case entissue.FieldDateReset:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_reset", values[i])
 			} else if value.Valid {
 				_m.DateReset = new(time.Time)
 				*_m.DateReset = value.Time
 			}
-		case issue.FieldSuppressed:
+		case entissue.FieldSuppressed:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field suppressed", values[i])
 			} else if value.Valid {
 				_m.Suppressed = value.Bool
 			}
-		case issue.FieldShelved:
+		case entissue.FieldShelved:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field shelved", values[i])
 			} else if value.Valid {
 				_m.Shelved = value.Bool
 			}
-		case issue.FieldOutOfService:
+		case entissue.FieldOutOfService:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field out_of_service", values[i])
 			} else if value.Valid {

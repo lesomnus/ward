@@ -5,11 +5,12 @@ package ent
 import (
 	"context"
 
-	"github.com/lesomnus/ward/internal/ent/checkpoint"
 	"github.com/lesomnus/ward/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entcheckpoint "github.com/lesomnus/ward/internal/ent/checkpoint"
 )
 
 // CheckpointDelete is the builder for deleting a Checkpoint entity.
@@ -40,7 +41,7 @@ func (_d *CheckpointDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *CheckpointDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(checkpoint.Table, sqlgraph.NewFieldSpec(checkpoint.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entcheckpoint.Table, sqlgraph.NewFieldSpec(entcheckpoint.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *CheckpointDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{checkpoint.Label}
+		return &NotFoundError{entcheckpoint.Label}
 	default:
 		return nil
 	}

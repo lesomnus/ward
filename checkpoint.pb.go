@@ -180,7 +180,7 @@ var File_ward_checkpoint_proto protoreflect.FileDescriptor
 
 const file_ward_checkpoint_proto_rawDesc = "" +
 	"\n" +
-	"\x15ward/checkpoint.proto\x12\x04ward\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\"\xa7\x02\n" +
+	"\x15ward/checkpoint.proto\x12\x04ward\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\"\xb1\x02\n" +
 	"\n" +
 	"Checkpoint\x12\x1b\n" +
 	"\x02id\x18\x01 \x01(\fB\v\xea\x82\x16\a\x10@(\x01\x82\x01\x00R\x02id\x12B\n" +
@@ -188,7 +188,7 @@ const file_ward_checkpoint_proto_rawDesc = "" +
 	"date_alive\x18\b \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x82\x01\x00R\tdateAlive\x12\x10\n" +
 	"\x03run\x18\t \x01(\tR\x03run\x12F\n" +
 	"\fdate_updated\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x8a\x01\x00R\vdateUpdated\x12H\n" +
-	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampB\t\xea\x82\x16\x05@\x01\x82\x01\x00R\vdateCreated:\x14\xca\xfc\x15\x04\x12\x02\x10\x01\x8a\xbb\x16\b\b\n" +
+	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampB\t\xea\x82\x16\x05@\x01\x82\x01\x00R\vdateCreated:\x1e\xca\xfc\x15\x0e\x12\f\x82\x01\x00\x8a\x01\x00\x92\x01\x00\x9a\x01\x00\x8a\xbb\x16\b\b\n" +
 	"B\x02\n" +
 	"\x00*\x00B\x1fZ\x18github.com/lesomnus/ward\x92\x03\x02\b\x02b\beditionsp\xe8\a"
 

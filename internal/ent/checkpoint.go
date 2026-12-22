@@ -8,7 +8,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/ward/internal/ent/checkpoint"
+	entcheckpoint "github.com/lesomnus/ward/internal/ent/checkpoint"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
 )
@@ -34,11 +34,11 @@ func (*Checkpoint) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case checkpoint.FieldRun:
+		case entcheckpoint.FieldRun:
 			values[i] = new(sql.NullString)
-		case checkpoint.FieldDateAlive, checkpoint.FieldDateUpdated, checkpoint.FieldDateCreated:
+		case entcheckpoint.FieldDateAlive, entcheckpoint.FieldDateUpdated, entcheckpoint.FieldDateCreated:
 			values[i] = new(sql.NullTime)
-		case checkpoint.FieldId:
+		case entcheckpoint.FieldId:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -55,31 +55,31 @@ func (_m *Checkpoint) assignValues(columns []string, values []any) error {
 	}
 	for i := range columns {
 		switch columns[i] {
-		case checkpoint.FieldId:
+		case entcheckpoint.FieldId:
 			if value, ok := values[i].(*uuid.UUID); !ok {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.Id = *value
 			}
-		case checkpoint.FieldDateAlive:
+		case entcheckpoint.FieldDateAlive:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_alive", values[i])
 			} else if value.Valid {
 				_m.DateAlive = value.Time
 			}
-		case checkpoint.FieldRun:
+		case entcheckpoint.FieldRun:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field run", values[i])
 			} else if value.Valid {
 				_m.Run = value.String
 			}
-		case checkpoint.FieldDateUpdated:
+		case entcheckpoint.FieldDateUpdated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_updated", values[i])
 			} else if value.Valid {
 				_m.DateUpdated = value.Time
 			}
-		case checkpoint.FieldDateCreated:
+		case entcheckpoint.FieldDateCreated:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field date_created", values[i])
 			} else if value.Valid {

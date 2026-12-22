@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/lesomnus/ward/internal/ent/checkpoint"
+	entcheckpoint "github.com/lesomnus/ward/internal/ent/checkpoint"
 	"github.com/lesomnus/ward/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -116,7 +116,7 @@ func (_u *CheckpointUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *Che
 }
 
 func (_u *CheckpointUpdate) sqlSave(ctx context.Context) (_node int, err error) {
-	_spec := sqlgraph.NewUpdateSpec(checkpoint.Table, checkpoint.Columns, sqlgraph.NewFieldSpec(checkpoint.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entcheckpoint.Table, entcheckpoint.Columns, sqlgraph.NewFieldSpec(entcheckpoint.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -125,33 +125,33 @@ func (_u *CheckpointUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 		}
 	}
 	if value, ok := _u.mutation.DateAlive(); ok {
-		_spec.SetField(checkpoint.FieldDateAlive, field.TypeTime, value)
+		_spec.SetField(entcheckpoint.FieldDateAlive, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(checkpoint.FieldDateAlive); ok {
-		_spec.SetField(checkpoint.FieldDateAlive, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcheckpoint.FieldDateAlive); ok {
+		_spec.SetField(entcheckpoint.FieldDateAlive, field.TypeTime, e)
 	}
 	if _u.mutation.DateAliveCleared() {
-		_spec.ClearField(checkpoint.FieldDateAlive, field.TypeTime)
+		_spec.ClearField(entcheckpoint.FieldDateAlive, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Run(); ok {
-		_spec.SetField(checkpoint.FieldRun, field.TypeString, value)
+		_spec.SetField(entcheckpoint.FieldRun, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(checkpoint.FieldRun); ok {
-		_spec.SetField(checkpoint.FieldRun, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entcheckpoint.FieldRun); ok {
+		_spec.SetField(entcheckpoint.FieldRun, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(checkpoint.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entcheckpoint.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(checkpoint.FieldDateUpdated); ok {
-		_spec.SetField(checkpoint.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcheckpoint.FieldDateUpdated); ok {
+		_spec.SetField(entcheckpoint.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(checkpoint.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entcheckpoint.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{checkpoint.Label}
+			err = &NotFoundError{entcheckpoint.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -270,7 +270,7 @@ func (_u *CheckpointUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)) *
 }
 
 func (_u *CheckpointUpdateOne) sqlSave(ctx context.Context) (_node *Checkpoint, err error) {
-	_spec := sqlgraph.NewUpdateSpec(checkpoint.Table, checkpoint.Columns, sqlgraph.NewFieldSpec(checkpoint.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entcheckpoint.Table, entcheckpoint.Columns, sqlgraph.NewFieldSpec(entcheckpoint.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Checkpoint.id" for update`)}
@@ -278,12 +278,12 @@ func (_u *CheckpointUpdateOne) sqlSave(ctx context.Context) (_node *Checkpoint, 
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, checkpoint.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entcheckpoint.FieldId)
 		for _, f := range fields {
-			if !checkpoint.ValidColumn(f) {
+			if !entcheckpoint.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != checkpoint.FieldId {
+			if f != entcheckpoint.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -296,28 +296,28 @@ func (_u *CheckpointUpdateOne) sqlSave(ctx context.Context) (_node *Checkpoint, 
 		}
 	}
 	if value, ok := _u.mutation.DateAlive(); ok {
-		_spec.SetField(checkpoint.FieldDateAlive, field.TypeTime, value)
+		_spec.SetField(entcheckpoint.FieldDateAlive, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(checkpoint.FieldDateAlive); ok {
-		_spec.SetField(checkpoint.FieldDateAlive, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcheckpoint.FieldDateAlive); ok {
+		_spec.SetField(entcheckpoint.FieldDateAlive, field.TypeTime, e)
 	}
 	if _u.mutation.DateAliveCleared() {
-		_spec.ClearField(checkpoint.FieldDateAlive, field.TypeTime)
+		_spec.ClearField(entcheckpoint.FieldDateAlive, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Run(); ok {
-		_spec.SetField(checkpoint.FieldRun, field.TypeString, value)
+		_spec.SetField(entcheckpoint.FieldRun, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(checkpoint.FieldRun); ok {
-		_spec.SetField(checkpoint.FieldRun, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entcheckpoint.FieldRun); ok {
+		_spec.SetField(entcheckpoint.FieldRun, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(checkpoint.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entcheckpoint.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(checkpoint.FieldDateUpdated); ok {
-		_spec.SetField(checkpoint.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entcheckpoint.FieldDateUpdated); ok {
+		_spec.SetField(entcheckpoint.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(checkpoint.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entcheckpoint.FieldDateCreated, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Checkpoint{config: _u.config}
@@ -325,7 +325,7 @@ func (_u *CheckpointUpdateOne) sqlSave(ctx context.Context) (_node *Checkpoint, 
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{checkpoint.Label}
+			err = &NotFoundError{entcheckpoint.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

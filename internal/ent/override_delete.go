@@ -5,11 +5,12 @@ package ent
 import (
 	"context"
 
-	"github.com/lesomnus/ward/internal/ent/override"
 	"github.com/lesomnus/ward/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
+
+	entoverride "github.com/lesomnus/ward/internal/ent/override"
 )
 
 // OverrideDelete is the builder for deleting a Override entity.
@@ -40,7 +41,7 @@ func (_d *OverrideDelete) ExecX(ctx context.Context) int {
 }
 
 func (_d *OverrideDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(override.Table, sqlgraph.NewFieldSpec(override.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewDeleteSpec(entoverride.Table, sqlgraph.NewFieldSpec(entoverride.FieldId, field.TypeUuid))
 	if ps := _d.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -74,7 +75,7 @@ func (_d *OverrideDeleteOne) Exec(ctx context.Context) error {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{override.Label}
+		return &NotFoundError{entoverride.Label}
 	default:
 		return nil
 	}

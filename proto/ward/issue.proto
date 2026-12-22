@@ -15,7 +15,7 @@ option go_package = "github.com/lesomnus/ward";
 //
 // Only the evaluation loop writes one. Callers read them, and act on them
 // through the operator RPCs; the generated Add and Erase are refused to
-// callers by the Seal layer, and Patch and Apply are closed at the transport.
+// callers by the Seal layer, and Patch is closed at the transport.
 message Issue {
   // hash(rule, node, key, date_opened) with payday's version, variant and
   // domain bits, so the same signal yields the same Issue after a restart.
@@ -84,7 +84,7 @@ message Issue {
   bool out_of_service = 31;
 
   option (orm.message) = {
-    rpc: {crud: true}
+    rpc: {add: {}, get: {}, patch: {}, erase: {}}
     indexes: [
       {
         name: "page"
@@ -169,7 +169,7 @@ message IssueEvent {
   bool out_of_service = 33;
 
   option (orm.message) = {
-    rpc: {crud: true}
+    rpc: {add: {}, get: {}, patch: {}, erase: {}}
     indexes: [
       {
         name: "page"

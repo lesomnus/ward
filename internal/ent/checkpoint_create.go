@@ -9,7 +9,7 @@ import (
 	"time"
 	"uuid"
 
-	"github.com/lesomnus/ward/internal/ent/checkpoint"
+	entcheckpoint "github.com/lesomnus/ward/internal/ent/checkpoint"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
 	"github.com/protobuf-orm/ent/schema/field"
@@ -145,11 +145,11 @@ func (_c *CheckpointCreate) sqlSave(ctx context.Context) (*Checkpoint, error) {
 func (_c *CheckpointCreate) createSpec() (*Checkpoint, *sqlgraph.CreateSpec) {
 	var (
 		_node = &Checkpoint{config: _c.config}
-		_spec = sqlgraph.NewCreateSpec(checkpoint.Table, sqlgraph.NewFieldSpec(checkpoint.FieldId, field.TypeUuid))
+		_spec = sqlgraph.NewCreateSpec(entcheckpoint.Table, sqlgraph.NewFieldSpec(entcheckpoint.FieldId, field.TypeUuid))
 	)
 	if _c.stored != nil {
 		_stored := &Checkpoint{config: _c.config}
-		_spec.Returning = checkpoint.Columns
+		_spec.Returning = entcheckpoint.Columns
 		_spec.ScanValues = _stored.scanValues
 		_spec.Assign = func(columns []string, values []any) error {
 			if err := _stored.assignValues(columns, values); err != nil {
@@ -164,19 +164,19 @@ func (_c *CheckpointCreate) createSpec() (*Checkpoint, *sqlgraph.CreateSpec) {
 		_spec.Id.Value = &id
 	}
 	if value, ok := _c.mutation.DateAlive(); ok {
-		_spec.SetField(checkpoint.FieldDateAlive, field.TypeTime, value)
+		_spec.SetField(entcheckpoint.FieldDateAlive, field.TypeTime, value)
 		_node.DateAlive = value
 	}
 	if value, ok := _c.mutation.Run(); ok {
-		_spec.SetField(checkpoint.FieldRun, field.TypeString, value)
+		_spec.SetField(entcheckpoint.FieldRun, field.TypeString, value)
 		_node.Run = value
 	}
 	if value, ok := _c.mutation.DateUpdated(); ok {
-		_spec.SetField(checkpoint.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entcheckpoint.FieldDateUpdated, field.TypeTime, value)
 		_node.DateUpdated = value
 	}
 	if value, ok := _c.mutation.DateCreated(); ok {
-		_spec.SetField(checkpoint.FieldDateCreated, field.TypeTime, value)
+		_spec.SetField(entcheckpoint.FieldDateCreated, field.TypeTime, value)
 		_node.DateCreated = value
 	}
 	return _node, _spec

@@ -8,7 +8,7 @@ import (
 	"math"
 	"uuid"
 
-	"github.com/lesomnus/ward/internal/ent/checkpoint"
+	entcheckpoint "github.com/lesomnus/ward/internal/ent/checkpoint"
 	"github.com/lesomnus/ward/internal/ent/predicate"
 	"github.com/protobuf-orm/ent"
 	"github.com/protobuf-orm/ent/dialect/sql"
@@ -20,7 +20,7 @@ import (
 type CheckpointQuery struct {
 	config
 	ctx        *QueryContext
-	order      []checkpoint.OrderOption
+	order      []entcheckpoint.OrderOption
 	inters     []Interceptor
 	predicates []predicate.Checkpoint
 	modifiers  []func(*sql.Selector)
@@ -55,7 +55,7 @@ func (_q *CheckpointQuery) Unique(unique bool) *CheckpointQuery {
 }
 
 // Order specifies how the records should be ordered.
-func (_q *CheckpointQuery) Order(o ...checkpoint.OrderOption) *CheckpointQuery {
+func (_q *CheckpointQuery) Order(o ...entcheckpoint.OrderOption) *CheckpointQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
@@ -68,7 +68,7 @@ func (_q *CheckpointQuery) First(ctx context.Context) (*Checkpoint, error) {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{checkpoint.Label}
+		return nil, &NotFoundError{entcheckpoint.Label}
 	}
 	return nodes[0], nil
 }
@@ -90,7 +90,7 @@ func (_q *CheckpointQuery) FirstId(ctx context.Context) (id uuid.UUID, err error
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{checkpoint.Label}
+		err = &NotFoundError{entcheckpoint.Label}
 		return
 	}
 	return ids[0], nil
@@ -117,9 +117,9 @@ func (_q *CheckpointQuery) Only(ctx context.Context) (*Checkpoint, error) {
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{checkpoint.Label}
+		return nil, &NotFoundError{entcheckpoint.Label}
 	default:
-		return nil, &NotSingularError{checkpoint.Label}
+		return nil, &NotSingularError{entcheckpoint.Label}
 	}
 }
 
@@ -144,9 +144,9 @@ func (_q *CheckpointQuery) OnlyId(ctx context.Context) (id uuid.UUID, err error)
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{checkpoint.Label}
+		err = &NotFoundError{entcheckpoint.Label}
 	default:
-		err = &NotSingularError{checkpoint.Label}
+		err = &NotSingularError{entcheckpoint.Label}
 	}
 	return
 }
@@ -185,7 +185,7 @@ func (_q *CheckpointQuery) Ids(ctx context.Context) (ids []uuid.UUID, err error)
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIds)
-	if err = _q.Select(checkpoint.FieldId).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(entcheckpoint.FieldId).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
@@ -249,7 +249,7 @@ func (_q *CheckpointQuery) Clone() *CheckpointQuery {
 	return &CheckpointQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]checkpoint.OrderOption{}, _q.order...),
+		order:      append([]entcheckpoint.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.Checkpoint{}, _q.predicates...),
 		// clone intermediate query.
@@ -270,14 +270,14 @@ func (_q *CheckpointQuery) Clone() *CheckpointQuery {
 //	}
 //
 //	client.Checkpoint.Query().
-//		GroupBy(checkpoint.FieldDateAlive).
+//		GroupBy(entcheckpoint.FieldDateAlive).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *CheckpointQuery) GroupBy(field string, fields ...string) *CheckpointGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
 	grbuild := &CheckpointGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = checkpoint.Label
+	grbuild.label = entcheckpoint.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -292,12 +292,12 @@ func (_q *CheckpointQuery) GroupBy(field string, fields ...string) *CheckpointGr
 //	}
 //
 //	client.Checkpoint.Query().
-//		Select(checkpoint.FieldDateAlive).
+//		Select(entcheckpoint.FieldDateAlive).
 //		Scan(ctx, &v)
 func (_q *CheckpointQuery) Select(fields ...string) *CheckpointSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
 	sbuild := &CheckpointSelect{CheckpointQuery: _q}
-	sbuild.label = checkpoint.Label
+	sbuild.label = entcheckpoint.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
@@ -319,7 +319,7 @@ func (_q *CheckpointQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !checkpoint.ValidColumn(f) {
+		if !entcheckpoint.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -374,7 +374,7 @@ func (_q *CheckpointQuery) sqlCount(ctx context.Context) (int, error) {
 }
 
 func (_q *CheckpointQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(checkpoint.Table, checkpoint.Columns, sqlgraph.NewFieldSpec(checkpoint.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewQuerySpec(entcheckpoint.Table, entcheckpoint.Columns, sqlgraph.NewFieldSpec(entcheckpoint.FieldId, field.TypeUuid))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -383,9 +383,9 @@ func (_q *CheckpointQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, checkpoint.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entcheckpoint.FieldId)
 		for i := range fields {
-			if fields[i] != checkpoint.FieldId {
+			if fields[i] != entcheckpoint.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
@@ -415,10 +415,10 @@ func (_q *CheckpointQuery) querySpec() *sqlgraph.QuerySpec {
 
 func (_q *CheckpointQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(checkpoint.Table)
+	t1 := builder.Table(entcheckpoint.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = checkpoint.Columns
+		columns = entcheckpoint.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {

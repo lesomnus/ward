@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/lesomnus/ward/internal/ent/override"
+	entoverride "github.com/lesomnus/ward/internal/ent/override"
 	"github.com/lesomnus/ward/internal/ent/predicate"
 	"github.com/protobuf-orm/ent/dialect/sql"
 	"github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -172,7 +172,7 @@ func (_u *OverrideUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *Overr
 }
 
 func (_u *OverrideUpdate) sqlSave(ctx context.Context) (_node int, err error) {
-	_spec := sqlgraph.NewUpdateSpec(override.Table, override.Columns, sqlgraph.NewFieldSpec(override.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entoverride.Table, entoverride.Columns, sqlgraph.NewFieldSpec(entoverride.FieldId, field.TypeUuid))
 	if ps := _u.mutation.Predicates(); len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -181,57 +181,57 @@ func (_u *OverrideUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 	}
 	if value, ok := _u.mutation.Rule(); ok {
-		_spec.SetField(override.FieldRule, field.TypeString, value)
+		_spec.SetField(entoverride.FieldRule, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(override.FieldRule); ok {
-		_spec.SetField(override.FieldRule, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entoverride.FieldRule); ok {
+		_spec.SetField(entoverride.FieldRule, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Node(); ok {
-		_spec.SetField(override.FieldNode, field.TypeString, value)
+		_spec.SetField(entoverride.FieldNode, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(override.FieldNode); ok {
-		_spec.SetField(override.FieldNode, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entoverride.FieldNode); ok {
+		_spec.SetField(entoverride.FieldNode, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Key(); ok {
-		_spec.SetField(override.FieldKey, field.TypeString, value)
+		_spec.SetField(entoverride.FieldKey, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(override.FieldKey); ok {
-		_spec.SetField(override.FieldKey, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entoverride.FieldKey); ok {
+		_spec.SetField(entoverride.FieldKey, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Kind(); ok {
-		_spec.SetField(override.FieldKind, field.TypeString, value)
+		_spec.SetField(entoverride.FieldKind, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(override.FieldKind); ok {
-		_spec.SetField(override.FieldKind, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entoverride.FieldKind); ok {
+		_spec.SetField(entoverride.FieldKind, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateUnshelve(); ok {
-		_spec.SetField(override.FieldDateUnshelve, field.TypeTime, value)
+		_spec.SetField(entoverride.FieldDateUnshelve, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(override.FieldDateUnshelve); ok {
-		_spec.SetField(override.FieldDateUnshelve, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entoverride.FieldDateUnshelve); ok {
+		_spec.SetField(entoverride.FieldDateUnshelve, field.TypeTime, e)
 	}
 	if _u.mutation.DateUnshelveCleared() {
-		_spec.ClearField(override.FieldDateUnshelve, field.TypeTime)
+		_spec.ClearField(entoverride.FieldDateUnshelve, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(override.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entoverride.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(override.FieldDateUpdated); ok {
-		_spec.SetField(override.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entoverride.FieldDateUpdated); ok {
+		_spec.SetField(entoverride.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(override.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entoverride.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Comment(); ok {
-		_spec.SetField(override.FieldComment, field.TypeString, value)
+		_spec.SetField(entoverride.FieldComment, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(override.FieldComment); ok {
-		_spec.SetField(override.FieldComment, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entoverride.FieldComment); ok {
+		_spec.SetField(entoverride.FieldComment, field.TypeString, e)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{override.Label}
+			err = &NotFoundError{entoverride.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}
@@ -406,7 +406,7 @@ func (_u *OverrideUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)) *Ov
 }
 
 func (_u *OverrideUpdateOne) sqlSave(ctx context.Context) (_node *Override, err error) {
-	_spec := sqlgraph.NewUpdateSpec(override.Table, override.Columns, sqlgraph.NewFieldSpec(override.FieldId, field.TypeUuid))
+	_spec := sqlgraph.NewUpdateSpec(entoverride.Table, entoverride.Columns, sqlgraph.NewFieldSpec(entoverride.FieldId, field.TypeUuid))
 	id, ok := _u.mutation.Id()
 	if !ok {
 		return nil, &ValidationError{Name: "id", err: errors.New(`ent: missing "Override.id" for update`)}
@@ -414,12 +414,12 @@ func (_u *OverrideUpdateOne) sqlSave(ctx context.Context) (_node *Override, err 
 	_spec.Node.Id.Value = id
 	if fields := _u.fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, override.FieldId)
+		_spec.Node.Columns = append(_spec.Node.Columns, entoverride.FieldId)
 		for _, f := range fields {
-			if !override.ValidColumn(f) {
+			if !entoverride.ValidColumn(f) {
 				return nil, &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 			}
-			if f != override.FieldId {
+			if f != entoverride.FieldId {
 				_spec.Node.Columns = append(_spec.Node.Columns, f)
 			}
 		}
@@ -432,52 +432,52 @@ func (_u *OverrideUpdateOne) sqlSave(ctx context.Context) (_node *Override, err 
 		}
 	}
 	if value, ok := _u.mutation.Rule(); ok {
-		_spec.SetField(override.FieldRule, field.TypeString, value)
+		_spec.SetField(entoverride.FieldRule, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(override.FieldRule); ok {
-		_spec.SetField(override.FieldRule, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entoverride.FieldRule); ok {
+		_spec.SetField(entoverride.FieldRule, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Node(); ok {
-		_spec.SetField(override.FieldNode, field.TypeString, value)
+		_spec.SetField(entoverride.FieldNode, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(override.FieldNode); ok {
-		_spec.SetField(override.FieldNode, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entoverride.FieldNode); ok {
+		_spec.SetField(entoverride.FieldNode, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Key(); ok {
-		_spec.SetField(override.FieldKey, field.TypeString, value)
+		_spec.SetField(entoverride.FieldKey, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(override.FieldKey); ok {
-		_spec.SetField(override.FieldKey, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entoverride.FieldKey); ok {
+		_spec.SetField(entoverride.FieldKey, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.Kind(); ok {
-		_spec.SetField(override.FieldKind, field.TypeString, value)
+		_spec.SetField(entoverride.FieldKind, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(override.FieldKind); ok {
-		_spec.SetField(override.FieldKind, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entoverride.FieldKind); ok {
+		_spec.SetField(entoverride.FieldKind, field.TypeString, e)
 	}
 	if value, ok := _u.mutation.DateUnshelve(); ok {
-		_spec.SetField(override.FieldDateUnshelve, field.TypeTime, value)
+		_spec.SetField(entoverride.FieldDateUnshelve, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(override.FieldDateUnshelve); ok {
-		_spec.SetField(override.FieldDateUnshelve, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entoverride.FieldDateUnshelve); ok {
+		_spec.SetField(entoverride.FieldDateUnshelve, field.TypeTime, e)
 	}
 	if _u.mutation.DateUnshelveCleared() {
-		_spec.ClearField(override.FieldDateUnshelve, field.TypeTime)
+		_spec.ClearField(entoverride.FieldDateUnshelve, field.TypeTime)
 	}
 	if value, ok := _u.mutation.DateUpdated(); ok {
-		_spec.SetField(override.FieldDateUpdated, field.TypeTime, value)
+		_spec.SetField(entoverride.FieldDateUpdated, field.TypeTime, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(override.FieldDateUpdated); ok {
-		_spec.SetField(override.FieldDateUpdated, field.TypeTime, e)
+	if e, ok := _u.mutation.FieldExpr(entoverride.FieldDateUpdated); ok {
+		_spec.SetField(entoverride.FieldDateUpdated, field.TypeTime, e)
 	}
 	if _u.mutation.DateCreatedCleared() {
-		_spec.ClearField(override.FieldDateCreated, field.TypeTime)
+		_spec.ClearField(entoverride.FieldDateCreated, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Comment(); ok {
-		_spec.SetField(override.FieldComment, field.TypeString, value)
+		_spec.SetField(entoverride.FieldComment, field.TypeString, value)
 	}
-	if e, ok := _u.mutation.FieldExpr(override.FieldComment); ok {
-		_spec.SetField(override.FieldComment, field.TypeString, e)
+	if e, ok := _u.mutation.FieldExpr(entoverride.FieldComment); ok {
+		_spec.SetField(entoverride.FieldComment, field.TypeString, e)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Override{config: _u.config}
@@ -485,7 +485,7 @@ func (_u *OverrideUpdateOne) sqlSave(ctx context.Context) (_node *Override, err 
 	_spec.ScanValues = _node.scanValues
 	if err = sqlgraph.UpdateNode(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
-			err = &NotFoundError{override.Label}
+			err = &NotFoundError{entoverride.Label}
 		} else if sqlgraph.IsConstraintError(err) {
 			err = &ConstraintError{msg: err.Error(), wrap: err}
 		}

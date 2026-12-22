@@ -9,9 +9,7 @@ import (
 	patchpb "github.com/lesomnus/protobuf-patch/patchpb"
 	ward "github.com/lesomnus/ward"
 	ent "github.com/lesomnus/ward/internal/ent"
-	checkpoint "github.com/lesomnus/ward/internal/ent/checkpoint"
 	predicate "github.com/lesomnus/ward/internal/ent/predicate"
-	ent1 "github.com/protobuf-orm/ent"
 	dialect "github.com/protobuf-orm/ent/dialect"
 	sql "github.com/protobuf-orm/ent/dialect/sql"
 	sqlgraph "github.com/protobuf-orm/ent/dialect/sql/sqlgraph"
@@ -21,7 +19,12 @@ import (
 	codes "google.golang.org/grpc/codes"
 	status "google.golang.org/grpc/status"
 	proto "google.golang.org/protobuf/proto"
+	time "time"
 	uuid "uuid"
+)
+
+import (
+	entCheckpoint "github.com/lesomnus/ward/internal/ent/checkpoint"
 )
 
 type CheckpointServiceServer struct {
@@ -34,11 +37,14 @@ type CheckpointServiceServer struct {
 //
 // It takes the options of [Server] so that what is built here can be told
 // where to report its writes and what it may see. Built without them, it
-// reports nowhere and sees everything.
+// reports nowhere and sees everything. An invalid option panics; use NewServer
+// to handle configuration errors before constructing individual services.
 func NewCheckpointServiceServer(db *ent.Client, opts ...Option) ward.CheckpointServiceServer {
 	s := Server{Store: Store{Db: db}}
 	for _, opt := range opts {
-		opt(&s)
+		if err := opt(&s); err != nil {
+			panic(err)
+		}
 	}
 	return CheckpointServiceServer{Store: s.Store}
 }
@@ -70,7 +76,7 @@ func CheckpointNarrow(ctx context.Context, scope Scope, p predicate.Checkpoint) 
 	case 1:
 		return ps[0], nil
 	default:
-		return checkpoint.And(ps...), nil
+		return entCheckpoint.And(ps...), nil
 	}
 }
 
@@ -95,6 +101,26 @@ func (s CheckpointServiceServer) image(v *ward.Checkpoint) *ward.Checkpoint {
 	out := proto.Clone(v).(*ward.Checkpoint)
 	return out
 }
+func (s CheckpointServiceServer) stamp(ctx context.Context, p predicate.Checkpoint) (time.Time, error) {
+	q := s.Db.Checkpoint.Query().Where(p).Select(entCheckpoint.FieldDateUpdated)
+	q.Modify(func(q *sql.Selector) {
+		switch s.Db.Dialect() {
+		case dialect.SQLite:
+		case dialect.Postgres:
+			q.For(sql.LockNoKeyUpdate)
+		default:
+			q.ForUpdate()
+		}
+	})
+	v, err := q.Only(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return s.now(), nil
+		}
+		return time.Time{}, err
+	}
+	return stampAfter(s.now(), v.DateUpdated), nil
+}
 
 // create is the row an Add of `req` writes, as a builder not yet saved,
 // and what the answer says about its edges. Add and AddMany both write
@@ -116,14 +142,14 @@ func (st CheckpointServiceServer) create(ctx context.Context, req *ward.Checkpoi
 		q.SetId(v)
 	}
 	if req.HasDateAlive() {
-		q.SetDateAlive(req.GetDateAlive().AsTime())
+		q.SetDateAlive(written(req.GetDateAlive().AsTime()))
 	} else {
 		q.SetDateAlive(st.now())
 	}
 	q.SetRun(req.GetRun())
 	q.SetDateUpdated(st.now())
 	if req.HasDateCreated() {
-		q.SetDateCreated(req.GetDateCreated().AsTime())
+		q.SetDateCreated(written(req.GetDateCreated().AsTime()))
 	} else {
 		q.SetDateCreated(st.now())
 	}
@@ -131,7 +157,10 @@ func (st CheckpointServiceServer) create(ctx context.Context, req *ward.Checkpoi
 }
 
 func (s CheckpointServiceServer) Add(ctx context.Context, req *ward.CheckpointAddRequest) (*ward.Checkpoint, error) {
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -146,7 +175,7 @@ func (s CheckpointServiceServer) Add(ctx context.Context, req *ward.CheckpointAd
 	}
 
 	var stored *ent.Checkpoint
-	if snapshotOptions(s.Rec, ward.CheckpointService_Add_FullMethodName).Value {
+	if s.images(ward.CheckpointService_Add_FullMethodName).Value {
 		q.Stored(&stored)
 	}
 
@@ -172,10 +201,11 @@ func (s CheckpointServiceServer) Add(ctx context.Context, req *ward.CheckpointAd
 	if stored != nil {
 		value = s.image(stored.Proto())
 	}
-	if err := record(ctx, s.Rec, st.Db, Change{
-		By:    ward.CheckpointService_Add_FullMethodName,
-		Key:   u.Id,
-		Value: value,
+	if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+		Entity: "ward.Checkpoint",
+		By:     ward.CheckpointService_Add_FullMethodName,
+		Key:    u.Id,
+		Value:  value,
 	}); err != nil {
 		return nil, err
 	}
@@ -219,17 +249,15 @@ func (s checkpointAddRuled) Add(ctx context.Context, req *ward.CheckpointAddRequ
 }
 
 func (s CheckpointServiceServer) Get(ctx context.Context, req *ward.CheckpointGetRequest) (*ward.Checkpoint, error) {
-	p, err := CheckpointPick(req.GetRef())
-	if err != nil {
-		return nil, err
-	}
-	p, err = s.narrow(ctx, p)
+	p, err := CheckpointPickWithin(ctx, s.Scope, req.GetRef())
 	if err != nil {
 		return nil, err
 	}
 
 	q := s.Db.Checkpoint.Query().Where(p)
-	CheckpointSelectInit(q, req.GetSelect())
+	if err := CheckpointSelectInit(ctx, s.Scope, q, req.GetSelect()); err != nil {
+		return nil, err
+	}
 
 	v, err := q.Only(ctx)
 	if err != nil {
@@ -242,48 +270,59 @@ func (s CheckpointServiceServer) Get(ctx context.Context, req *ward.CheckpointGe
 }
 
 func selectCheckpointKey(q *ent.CheckpointQuery) {
-	q.Select(checkpoint.FieldId)
+	q.Select(entCheckpoint.FieldId)
 }
 
 func CheckpointSelectedFields(m *ward.CheckpointSelect) []string {
 	if m.GetAll() {
-		return checkpoint.Columns
+		return entCheckpoint.Columns
 	}
 
-	vs := make([]string, 0, len(checkpoint.Columns))
+	vs := make([]string, 0, len(entCheckpoint.Columns))
 	{
-		vs = append(vs, checkpoint.FieldId)
+		vs = append(vs, entCheckpoint.FieldId)
 	}
 	if m.GetDateAlive() {
-		vs = append(vs, checkpoint.FieldDateAlive)
+		vs = append(vs, entCheckpoint.FieldDateAlive)
 	}
 	if m.GetRun() {
-		vs = append(vs, checkpoint.FieldRun)
+		vs = append(vs, entCheckpoint.FieldRun)
 	}
 	if m.GetDateUpdated() {
-		vs = append(vs, checkpoint.FieldDateUpdated)
+		vs = append(vs, entCheckpoint.FieldDateUpdated)
 	}
 	if m.GetDateCreated() {
-		vs = append(vs, checkpoint.FieldDateCreated)
+		vs = append(vs, entCheckpoint.FieldDateCreated)
 	}
 
 	return vs
 }
 
-func CheckpointSelect(q *ent.CheckpointQuery, m *ward.CheckpointSelect) {
+// CheckpointSelect loads what `m` asks for, each edge through the Narrow
+// of the entity it reaches: an edge whose target `scope` keeps from this
+// caller is answered as its reference alone, as an edge nobody asked for
+// is. A nil scope narrows by nothing but whether the row is still there.
+func CheckpointSelect(ctx context.Context, scope Scope, q *ent.CheckpointQuery, m *ward.CheckpointSelect) error {
 	if !m.GetAll() {
 		fields := CheckpointSelectedFields(m)
 		q.Select(fields...)
 	}
+	return nil
 }
 
-func CheckpointSelectInit(q *ent.CheckpointQuery, m *ward.CheckpointSelect) {
+// CheckpointSelectInit is [CheckpointSelect] for a select that may be
+// nil, which loads the keys of a list edge and nothing else.
+func CheckpointSelectInit(ctx context.Context, scope Scope, q *ent.CheckpointQuery, m *ward.CheckpointSelect) error {
 	if m != nil {
-		CheckpointSelect(q, m)
+		return CheckpointSelect(ctx, scope, q, m)
 	}
+	return nil
 }
 
 func (s CheckpointServiceServer) Patch(ctx context.Context, req *ward.CheckpointPatchRequest) (*ward.Checkpoint, error) {
+	if s.admission != nil {
+		ctx = request(ctx, req)
+	}
 	doc, err := ormpatch.FromPatchRequest(checkpointOrmEntity, req.ProtoReflect(), nil)
 	if err != nil {
 		if _, ok := status.FromError(err); ok {
@@ -330,13 +369,25 @@ func CheckpointGetKey(ctx context.Context, db *ent.Client, ref *ward.CheckpointR
 var checkpointOrmEntity = ormpatch.MustEntityOf(ward.File_ward_checkpoint_proto, "Checkpoint")
 
 var checkpointPatchColumns = entpatch.Columns{
-	1: checkpoint.FieldId, 8: checkpoint.FieldDateAlive, 9: checkpoint.FieldRun, 13: checkpoint.FieldDateUpdated, 15: checkpoint.FieldDateCreated}
+	1: entCheckpoint.FieldId, 8: entCheckpoint.FieldDateAlive, 9: entCheckpoint.FieldRun, 13: entCheckpoint.FieldDateUpdated, 15: entCheckpoint.FieldDateCreated}
 
-func (s CheckpointServiceServer) Apply(ctx context.Context, req *ward.CheckpointApplyRequest) (*ward.Checkpoint, error) {
-	if !req.HasPatch() {
-		return nil, status.Errorf(codes.InvalidArgument, "%s", ormpatch.ErrNoPatch)
+func (s CheckpointServiceServer) key(ctx context.Context, db *ent.Client, ref *ward.CheckpointRef) (uuid.UUID, error) {
+	if ref.HasId() {
+		return CheckpointGetKey(ctx, db, ref)
 	}
-	return s.apply(ctx, req.GetRef(), req.GetPatch(), ward.CheckpointService_Apply_FullMethodName)
+	var z uuid.UUID
+	p, err := CheckpointPickWithin(ctx, s.Scope, ref)
+	if err != nil {
+		return z, err
+	}
+	v, err := db.Checkpoint.Query().Where(p).OnlyId(ctx)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return z, status.Error(codes.NotFound, "Checkpoint not found")
+		}
+		return z, err
+	}
+	return v, nil
 }
 
 func (s CheckpointServiceServer) apply(ctx context.Context, ref *ward.CheckpointRef, doc *patchpb.Patch, by string) (*ward.Checkpoint, error) {
@@ -350,6 +401,14 @@ func (s CheckpointServiceServer) apply(ctx context.Context, ref *ward.Checkpoint
 			return nil, status.Errorf(codes.InvalidArgument, "%s", err)
 		}
 		plan = v
+		for i, u := range plan.Writes {
+			switch u.Prop.Number() {
+			case 8, 13, 15:
+				if op, ok := u.Op.(ormpatch.SetColumn); ok {
+					plan.Writes[i].Op = ormpatch.SetColumn{Value: writtenTimestamp(op.Value)}
+				}
+			}
+		}
 	}
 
 	pred, mod, err := entpatch.Build(plan, checkpointPatchColumns, s.Db.Dialect())
@@ -360,7 +419,7 @@ func (s CheckpointServiceServer) apply(ctx context.Context, ref *ward.Checkpoint
 		return nil, status.Errorf(codes.Internal, "%s", err)
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, true)
+	tx, err := join(ctx, s.Db, true, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -369,19 +428,19 @@ func (s CheckpointServiceServer) apply(ctx context.Context, ref *ward.Checkpoint
 	st := s
 	st.Db = tx.Db
 
-	k, err := CheckpointGetKey(ctx, st.Db, ref)
+	k, err := s.key(ctx, st.Db, ref)
 	if err != nil {
 		return nil, err
 	}
 	at := &ward.CheckpointRef{}
 	at.SetId(k[:])
-	p, err := s.narrow(ctx, checkpoint.IdEQ(k))
+	p, err := s.narrow(ctx, entCheckpoint.IdEQ(k))
 	if err != nil {
 		return nil, err
 	}
 
 	var previous *ward.Checkpoint
-	images := snapshotOptions(s.Rec, by)
+	images := s.images(by)
 	if images.Previous && mod != nil {
 		u, err := st.snapshot(ctx, p, true)
 		if err != nil {
@@ -416,7 +475,11 @@ func (s CheckpointServiceServer) apply(ctx context.Context, ref *ward.Checkpoint
 		}
 		q.Modify(mod)
 		if !plan.WritesTo(13) {
-			q.SetDateUpdated(st.now())
+			next, err := st.stamp(ctx, p)
+			if err != nil {
+				return nil, err
+			}
+			q.SetDateUpdated(next)
 		}
 		tx.Writing()
 		if n, err := q.Save(ctx); err != nil {
@@ -450,7 +513,8 @@ func (s CheckpointServiceServer) apply(ctx context.Context, ref *ward.Checkpoint
 		if images.Value {
 			value = s.image(out)
 		}
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "ward.Checkpoint",
 			By:       by,
 			Key:      k,
 			Patch:    doc,
@@ -467,16 +531,15 @@ func (s CheckpointServiceServer) apply(ctx context.Context, ref *ward.Checkpoint
 }
 
 func (s CheckpointServiceServer) Erase(ctx context.Context, req *ward.CheckpointRef) (*ward.CheckpointEraseResponse, error) {
-	p, err := CheckpointPick(req)
-	if err != nil {
-		return nil, err
+	if s.admission != nil {
+		ctx = request(ctx, req)
 	}
-	p, err = s.narrow(ctx, p)
+	p, err := CheckpointPickWithin(ctx, s.Scope, req)
 	if err != nil {
 		return nil, err
 	}
 
-	tx, err := ent1.JoinTx[*ent.Client, *ent.Tx](ctx, s.Db, s.Rec != nil)
+	tx, err := join(ctx, s.Db, s.Rec != nil || s.admission != nil, s.admission != nil)
 	if err != nil {
 		return nil, err
 	}
@@ -487,14 +550,14 @@ func (s CheckpointServiceServer) Erase(ctx context.Context, req *ward.Checkpoint
 
 	var k any
 	var previous *ward.Checkpoint
-	if s.Rec != nil {
-		images := snapshotOptions(s.Rec, ward.CheckpointService_Erase_FullMethodName)
+	if s.Rec != nil || s.admission != nil {
+		images := s.images(ward.CheckpointService_Erase_FullMethodName)
 		var v *ent.Checkpoint
 		var err error
 		if images.Previous {
 			v, err = st.snapshot(ctx, p, true)
 		} else {
-			v, err = st.Db.Checkpoint.Query().Where(p).Select(checkpoint.FieldId).Only(ctx)
+			v, err = st.Db.Checkpoint.Query().Where(p).Select(entCheckpoint.FieldId).Only(ctx)
 		}
 		if err != nil {
 			if ent.IsNotFound(err) {
@@ -507,16 +570,20 @@ func (s CheckpointServiceServer) Erase(ctx context.Context, req *ward.Checkpoint
 		if images.Previous {
 			previous = s.image(v.Proto())
 		}
-		p = checkpoint.And(p, checkpoint.IdEQ(v.Id))
+		p = entCheckpoint.And(p, entCheckpoint.IdEQ(v.Id))
 	}
 
 	tx.Writing()
 	n, err := st.Db.Checkpoint.Delete().Where(p).Exec(ctx)
 	if err != nil {
+		if err, ok := err.(*ent.ConstraintError); ok && sqlgraph.IsForeignKeyConstraintError(err) {
+			return nil, status.Error(codes.FailedPrecondition, "Checkpoint is still named by another row and cannot be erased")
+		}
 		return nil, err
 	}
 	if n > 0 {
-		if err := record(ctx, s.Rec, st.Db, Change{
+		if err := record(ctx, s.Rec, s.admission, st.Db, Change{
+			Entity:   "ward.Checkpoint",
 			By:       ward.CheckpointService_Erase_FullMethodName,
 			Key:      k,
 			Previous: previous,
@@ -539,11 +606,23 @@ func CheckpointPick(req *ward.CheckpointRef) (predicate.Checkpoint, error) {
 		if v, err := entuuid.FromBytes(req.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "id: %s", err)
 		} else {
-			return checkpoint.IdEQ(v), nil
+			return entCheckpoint.IdEQ(v), nil
 		}
 	case ward.CheckpointRef_Key_not_set_case:
 		return nil, status.Errorf(codes.InvalidArgument, "key not set: Checkpoint")
 	default:
 		return nil, status.Errorf(codes.Unimplemented, "unknown type of key: %s", req.WhichKey())
 	}
+}
+
+// CheckpointPickWithin answers with the predicate `req` selects on, narrowed
+// by `scope` as a read of a Checkpoint is, and with every row `req` names
+// it through narrowed by `scope` as a read of that row's entity is. A name
+// through a row `scope` keeps from the caller selects no row.
+func CheckpointPickWithin(ctx context.Context, scope Scope, req *ward.CheckpointRef) (predicate.Checkpoint, error) {
+	p, err := CheckpointPick(req)
+	if err != nil {
+		return nil, err
+	}
+	return CheckpointNarrow(ctx, scope, p)
 }

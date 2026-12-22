@@ -238,7 +238,7 @@ var File_ward_override_proto protoreflect.FileDescriptor
 
 const file_ward_override_proto_rawDesc = "" +
 	"\n" +
-	"\x13ward/override.proto\x12\x04ward\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\"\xd2\x03\n" +
+	"\x13ward/override.proto\x12\x04ward\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\torm.proto\x1a\fpayday.proto\"\xdc\x03\n" +
 	"\bOverride\x12\x1b\n" +
 	"\x02id\x18\x01 \x01(\fB\v\xea\x82\x16\a\x10@(\x01\x82\x01\x00R\x02id\x12\x12\n" +
 	"\x04rule\x18\b \x01(\tR\x04rule\x12\x12\n" +
@@ -249,7 +249,7 @@ const file_ward_override_proto_rawDesc = "" +
 	"\rdate_unshelve\x18\f \x01(\v2\x1a.google.protobuf.TimestampB\x06\xea\x82\x16\x028\x01R\fdateUnshelve\x12F\n" +
 	"\fdate_updated\x18\r \x01(\v2\x1a.google.protobuf.TimestampB\a\xea\x82\x16\x03\x8a\x01\x00R\vdateUpdated\x12H\n" +
 	"\fdate_created\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampB\t\xea\x82\x16\x05@\x01\x82\x01\x00R\vdateCreated\x12\x18\n" +
-	"\acomment\x18\x10 \x01(\tR\acomment:f\xca\xfc\x15&\x12\x02\x10\x01\x1a \x12\x04page\x1a\x10\n" +
+	"\acomment\x18\x10 \x01(\tR\acomment:p\xca\xfc\x150\x12\f\x82\x01\x00\x8a\x01\x00\x92\x01\x00\x9a\x01\x00\x1a \x12\x04page\x1a\x10\n" +
 	"\fdate_created\x10\x0f\x1a\x06\n" +
 	"\x02id\x10\x01\x8a\xbb\x168\b\t2.\n" +
 	"\x10\n" +
