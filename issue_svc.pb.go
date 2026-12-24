@@ -2673,13 +2673,17 @@ func (b0 IssueListResponse_builder) Build() *IssueListResponse {
 	return m0
 }
 
+// IssueFilter is one thing a list of Issues is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type IssueFilter struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref         *IssueRef              `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_State       *string                `protobuf:"bytes,2,opt,name=state"`
-	xxx_hidden_Rule        *string                `protobuf:"bytes,3,opt,name=rule"`
-	xxx_hidden_Node        *string                `protobuf:"bytes,4,opt,name=node"`
-	xxx_hidden_Attention   bool                   `protobuf:"varint,5,opt,name=attention"`
+	xxx_hidden_State       *string                `protobuf:"bytes,16,opt,name=state"`
+	xxx_hidden_Rule        *string                `protobuf:"bytes,8,opt,name=rule"`
+	xxx_hidden_Node        *string                `protobuf:"bytes,10,opt,name=node"`
+	xxx_hidden_Attention   bool                   `protobuf:"varint,25,opt,name=attention"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -5944,10 +5948,14 @@ func (b0 IssueEventListResponse_builder) Build() *IssueEventListResponse {
 	return m0
 }
 
+// IssueEventFilter is one thing a list of IssueEvents is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type IssueEventFilter struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref         *IssueEventRef         `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_IssueId     []byte                 `protobuf:"bytes,2,opt,name=issue_id,json=issueId"`
+	xxx_hidden_IssueId     []byte                 `protobuf:"bytes,9,opt,name=issue_id,json=issueId"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -6227,10 +6235,11 @@ const file_ward_issue_svc_g_proto_rawDesc = "" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"\x8b\x01\n" +
 	"\vIssueFilter\x12 \n" +
 	"\x03ref\x18\x01 \x01(\v2\x0e.ward.IssueRefR\x03ref\x12\x14\n" +
-	"\x05state\x18\x02 \x01(\tR\x05state\x12\x12\n" +
-	"\x04rule\x18\x03 \x01(\tR\x04rule\x12\x12\n" +
-	"\x04node\x18\x04 \x01(\tR\x04node\x12\x1c\n" +
-	"\tattention\x18\x05 \x01(\bR\tattention\"\xf9\x02\n" +
+	"\x05state\x18\x10 \x01(\tR\x05state\x12\x12\n" +
+	"\x04rule\x18\b \x01(\tR\x04rule\x12\x12\n" +
+	"\x04node\x18\n" +
+	" \x01(\tR\x04node\x12\x1c\n" +
+	"\tattention\x18\x19 \x01(\bR\tattention\"\xf9\x02\n" +
 	"\x12IssueSearchRequest\x12D\n" +
 	"\x10date_opened_from\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x0edateOpenedFrom\x12@\n" +
 	"\x0edate_opened_to\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\fdateOpenedTo\x12D\n" +
@@ -6360,7 +6369,7 @@ const file_ward_issue_svc_g_proto_rawDesc = "" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"T\n" +
 	"\x10IssueEventFilter\x12%\n" +
 	"\x03ref\x18\x01 \x01(\v2\x13.ward.IssueEventRefR\x03ref\x12\x19\n" +
-	"\bissue_id\x18\x02 \x01(\fR\aissueId\"6\n" +
+	"\bissue_id\x18\t \x01(\fR\aissueId\"6\n" +
 	"\x17IssueEventFollowRequest\x12\x1b\n" +
 	"\x05after\x18\x01 \x01(\x03B\x05\xaa\x01\x02\b\x02R\x05after2\xde\x03\n" +
 	"\fIssueService\x12)\n" +

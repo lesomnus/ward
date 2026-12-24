@@ -35,6 +35,8 @@ import (
 
 	entrowseal "github.com/lesomnus/ward/internal/ent/rowseal"
 
+	entstoremark "github.com/lesomnus/ward/internal/ent/storemark"
+
 	enttenant "github.com/lesomnus/ward/internal/ent/tenant"
 )
 
@@ -107,6 +109,7 @@ func checkColumn(t, c string) error {
 			entoverride.Table:   entoverride.ValidColumn,
 			entowed.Table:       entowed.ValidColumn,
 			entrowseal.Table:    entrowseal.ValidColumn,
+			entstoremark.Table:  entstoremark.ValidColumn,
 			enttenant.Table:     enttenant.ValidColumn,
 		})
 	})

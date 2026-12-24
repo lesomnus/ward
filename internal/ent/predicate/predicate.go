@@ -39,5 +39,8 @@ type Owed func(*sql.Selector)
 // RowSeal is the predicate function for rowseal builders.
 type RowSeal func(*sql.Selector)
 
+// StoreMark is the predicate function for storemark builders.
+type StoreMark func(*sql.Selector)
+
 // Tenant is the predicate function for tenant builders.
 type Tenant func(*sql.Selector)

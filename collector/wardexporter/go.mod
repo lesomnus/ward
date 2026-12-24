@@ -49,12 +49,12 @@ require (
 	github.com/hashicorp/go-version v1.9.0 // indirect
 	github.com/hashicorp/hcl/v2 v2.24.0 // indirect
 	github.com/json-iterator/go v1.1.12 // indirect
-	github.com/lesomnus/flob v0.0.0-20261221104251-d5d51e6ea411 // indirect
+	github.com/lesomnus/flob v0.0.0-20261223155031-1de316a62b34 // indirect
 	github.com/lesomnus/mkot v0.0.0-20261013182918-46d8b05a79b3 // indirect
 	github.com/lesomnus/mkot/mkotx v0.0.0-20261013182918-46d8b05a79b3 // indirect
 	github.com/lesomnus/mkot/pretty v0.0.0-20261013182918-46d8b05a79b3 // indirect
 	github.com/lesomnus/otx/otxgrpc v0.0.0-20261013182912-d2af55df512e // indirect
-	github.com/lesomnus/payday v0.0.0-20261222143538-9e659a702516 // indirect
+	github.com/lesomnus/payday v0.0.0-20261224085537-d58aa7b5e914 // indirect
 	github.com/lesomnus/protobuf-patch v0.0.0-20260907061053-07bbf2b842da // indirect
 	github.com/lesomnus/pwr v0.0.0-20261015171245-2ec220d490d1 // indirect
 	github.com/lesomnus/pwr/cel v0.0.0-20261015172325-de464a5ef1fa // indirect

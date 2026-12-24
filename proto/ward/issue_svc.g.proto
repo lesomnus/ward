@@ -223,12 +223,16 @@ message IssueListResponse {
   string next = 2 [features.field_presence = IMPLICIT];
 }
 
+// IssueFilter is one thing a list of Issues is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 message IssueFilter {
   IssueRef ref = 1;
-  string state = 2;
-  string rule = 3;
-  string node = 4;
-  bool attention = 5;
+  string state = 16;
+  string rule = 8;
+  string node = 10;
+  bool attention = 25;
 }
 
 message IssueSearchRequest {
@@ -414,9 +418,13 @@ message IssueEventListResponse {
   string next = 2 [features.field_presence = IMPLICIT];
 }
 
+// IssueEventFilter is one thing a list of IssueEvents is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 message IssueEventFilter {
   IssueEventRef ref = 1;
-  bytes issue_id = 2;
+  bytes issue_id = 9;
 }
 
 message IssueEventFollowRequest {

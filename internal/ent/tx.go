@@ -34,6 +34,8 @@ type Tx struct {
 	Owed *OwedClient
 	// RowSeal is the client for interacting with the RowSeal builders.
 	RowSeal *RowSealClient
+	// StoreMark is the client for interacting with the StoreMark builders.
+	StoreMark *StoreMarkClient
 	// Tenant is the client for interacting with the Tenant builders.
 	Tenant *TenantClient
 
@@ -178,6 +180,7 @@ func (tx *Tx) init() {
 	tx.Override = NewOverrideClient(tx.config)
 	tx.Owed = NewOwedClient(tx.config)
 	tx.RowSeal = NewRowSealClient(tx.config)
+	tx.StoreMark = NewStoreMarkClient(tx.config)
 	tx.Tenant = NewTenantClient(tx.config)
 }
 
