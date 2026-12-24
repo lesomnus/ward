@@ -12,6 +12,8 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/grpc/test/bufconn"
 
+	"github.com/lesomnus/payday/auth"
+
 	app "github.com/lesomnus/ward"
 	"github.com/lesomnus/ward/cli"
 	"github.com/lesomnus/ward/cmd"
@@ -46,6 +48,7 @@ func setup(t *testing.T) env {
 		t.Fatalf("migrate: %v", err)
 	}
 
+	s.Auth = auth.Plain()
 	g, err := s.Grpc(ctx, c)
 	if err != nil {
 		t.Fatalf("grpc: %v", err)

@@ -16,10 +16,12 @@ import (
 	entschema "github.com/protobuf-orm/ent/dialect/sql/schema"
 
 	"github.com/lesomnus/payday/config"
+	"github.com/lesomnus/payday/valid"
 
 	"github.com/lesomnus/ward/cmd"
 	entmigrate "github.com/lesomnus/ward/internal/ent/migrate"
 	"github.com/lesomnus/ward/migrations"
+	"github.com/lesomnus/ward/server/pd"
 )
 
 // NewCmdMigrate is `ward migrate`: the schema's history.
@@ -112,7 +114,15 @@ func Plan(ctx context.Context, dir string, name string) ([]string, error) {
 // files still to run is copied beside itself first. A database that still
 // disagrees with the schema afterwards is refused, so the server does not
 // start on it.
+//
+// The database says in its `storemark` table which payday migrated it. One that
+// a newer payday or another app wrote is refused before it is copied or touched
+// (payday's valid.Migrate).
 func Migrate(ctx context.Context, s *cmd.Server) error {
+	return valid.Migrate(ctx, s.Db, s.Dialect, pd.App, func(ctx context.Context) error { return migrate(ctx, s) })
+}
+
+func migrate(ctx context.Context, s *cmd.Server) error {
 	m, err := migrations.Embedded(s.Dialect)
 	if err != nil {
 		return err

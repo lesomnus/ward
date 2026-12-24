@@ -13,6 +13,7 @@ import (
 	"github.com/lesomnus/xli"
 	"golang.org/x/sync/errgroup"
 
+	"github.com/lesomnus/payday/auth"
 	"github.com/lesomnus/payday/spin"
 	"github.com/lesomnus/payday/web"
 
@@ -108,9 +109,9 @@ func (r *Running) Run(ctx context.Context, g *errgroup.Group) {
 
 // serve runs f on l (gRPC) and h (a browser, when not nil), the sweeps under
 // lease and everything in r, until ctx is done or one of them fails. Told to
-// stop, it returns within cmd.ShutdownLimit.
+// stop, it returns within cmd.Stop.Limit().
 func serve(ctx context.Context, s *cmd.Server, r *Running, f *cmd.Front, l net.Listener, h net.Listener, lease spin.Lease) error {
-	return cmd.Beside(ctx,
+	return cmd.Stop.Beside(ctx,
 		func(ctx context.Context) error {
 			g, ctx := errgroup.WithContext(ctx)
 			g.Go(func() error { return spin.Run(ctx, slices.Values(s.Spin), spin.WithLease(lease)) })
@@ -169,7 +170,11 @@ func NewCmdServe(c *cmd.Config) *xli.Command {
 			if err != nil {
 				return err
 			}
-			defer s.CloseWithin(ctx)
+			defer cmd.Stop.Close(ctx, s.Close)
+
+			// Ward asks nobody who they are (cmd.Everyone). What a caller says
+			// of itself is believed.
+			s.Auth = auth.Plain()
 
 			if err := Migrate(ctx, s); err != nil {
 				return err
@@ -229,6 +234,8 @@ func Start(ctx context.Context, c cmd.Config, queue int) (*Instance, error) {
 	if err != nil {
 		return nil, err
 	}
+	// As `ward serve` does.
+	s.Auth = auth.Plain()
 	if err := Migrate(ctx, s); err != nil {
 		s.Close()
 		return nil, err

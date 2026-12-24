@@ -21,9 +21,9 @@ import (
 )
 
 // Seal refuses callers the generated writes of what only the evaluation loop
-// writes. Patch is already closed at the transport by payday; Add
-// and Erase are refused here, because the generated Gate lets them through for
-// a global entity (ward#22).
+// writes. Patch is already closed at the transport by payday, and the generated
+// Gate refuses every write of a global entity that does not say `writes`; Seal
+// says it of Add and Erase whatever the schema says (ward#22).
 type Seal struct{ app.Overlay }
 
 func NewSeal(next app.Server) Seal { return Seal{app.NewOverlay(next)} }

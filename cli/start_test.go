@@ -205,7 +205,7 @@ func TestShutdownCutsAFollow(t *testing.T) {
 	defer conn.Close()
 	waitIssue(t, app.NewIssueServiceClient(conn), i, "app.error")
 
-	sctx, cancel := context.WithTimeout(ctx, cmd.ShutdownLimit+2*time.Second)
+	sctx, cancel := context.WithTimeout(ctx, cmd.Stop.Limit()+2*time.Second)
 	defer cancel()
 	follow, err := app.NewIssueEventServiceClient(conn).Follow(sctx, app.IssueEventFollowRequest_builder{}.Build())
 	if err != nil {
