@@ -54,7 +54,7 @@ require (
 	github.com/lesomnus/mkot/mkotx v0.0.0-20261013182918-46d8b05a79b3 // indirect
 	github.com/lesomnus/mkot/pretty v0.0.0-20261013182918-46d8b05a79b3 // indirect
 	github.com/lesomnus/otx/otxgrpc v0.0.0-20261013182912-d2af55df512e // indirect
-	github.com/lesomnus/payday v0.0.0-20261224085537-d58aa7b5e914 // indirect
+	github.com/lesomnus/payday v0.0.0-20261225021615-ddf9e084aa53 // indirect
 	github.com/lesomnus/protobuf-patch v0.0.0-20260907061053-07bbf2b842da // indirect
 	github.com/lesomnus/pwr v0.0.0-20261015171245-2ec220d490d1 // indirect
 	github.com/lesomnus/pwr/cel v0.0.0-20261015172325-de464a5ef1fa // indirect
@@ -71,7 +71,7 @@ require (
 	github.com/opencontainers/go-digest v1.0.0 // indirect
 	github.com/protobuf-orm/ent v0.0.0-20261203085750-c79547f25d0a // indirect
 	github.com/protobuf-orm/protobuf-orm v0.0.0-20261202191731-2dc3819c8430 // indirect
-	github.com/protobuf-orm/protoc-gen-orm-ent/runtime v0.0.0-20261022151422-5b2cd8279e07 // indirect
+	github.com/protobuf-orm/protoc-gen-orm-ent/runtime v0.0.0-20261214031950-348288ed9ecf // indirect
 	github.com/rivo/uniseg v0.4.7 // indirect
 	github.com/zclconf/go-cty v1.19.0 // indirect
 	github.com/zclconf/go-cty-yaml v1.2.0 // indirect
