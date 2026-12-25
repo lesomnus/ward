@@ -37,6 +37,7 @@ import (
 	entOverride "github.com/lesomnus/ward/internal/ent/override"
 	entOwed "github.com/lesomnus/ward/internal/ent/owed"
 	entRowSeal "github.com/lesomnus/ward/internal/ent/rowseal"
+	entStoreMark "github.com/lesomnus/ward/internal/ent/storemark"
 	entTenant "github.com/lesomnus/ward/internal/ent/tenant"
 )
 
@@ -541,6 +542,8 @@ func WithAdmission(check Admission, entities ...string) Option {
 		a.methods["/ward.OwedService"] = "ward.Owed"
 		a.types["RowSeal"] = "ward.RowSeal"
 		a.methods["/ward.RowSealService"] = "ward.RowSeal"
+		a.types["StoreMark"] = "ward.StoreMark"
+		a.methods["/ward.StoreMarkService"] = "ward.StoreMark"
 		for _, name := range entities {
 			found := false
 			for _, v := range a.types {
@@ -697,6 +700,7 @@ type Scope interface {
 	OutboxScope(ctx context.Context) (predicate.Outbox, error)
 	OwedScope(ctx context.Context) (predicate.Owed, error)
 	RowSealScope(ctx context.Context) (predicate.RowSeal, error)
+	StoreMarkScope(ctx context.Context) (predicate.StoreMark, error)
 }
 
 // Unscoped is a [Scope] that narrows nothing. Embed it and write out the
@@ -745,6 +749,9 @@ func (Unscoped) OwedScope(_ context.Context) (predicate.Owed, error) {
 	return nil, nil
 }
 func (Unscoped) RowSealScope(_ context.Context) (predicate.RowSeal, error) {
+	return nil, nil
+}
+func (Unscoped) StoreMarkScope(_ context.Context) (predicate.StoreMark, error) {
 	return nil, nil
 }
 
@@ -1007,6 +1014,26 @@ func (ss Scopes) RowSealScope(ctx context.Context) (predicate.RowSeal, error) {
 	return entRowSeal.And(ps...), nil
 }
 
+func (ss Scopes) StoreMarkScope(ctx context.Context) (predicate.StoreMark, error) {
+	ps := make([]predicate.StoreMark, 0, len(ss))
+	for _, s := range ss {
+		p, err := s.StoreMarkScope(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if p == nil {
+			continue
+		}
+
+		ps = append(ps, p)
+	}
+	if len(ps) == 0 {
+		return nil, nil
+	}
+
+	return entStoreMark.And(ps...), nil
+}
+
 // Minter decides the key a row is stored under. It is asked once per Add,
 // for an entity whose key is a uuid, and only for those.
 //
@@ -1264,3 +1291,6 @@ func (s Server) Holder() ward.HolderServiceServer     { return HolderServiceServ
 func (s Server) Outbox() ward.OutboxServiceServer     { return OutboxServiceServer{Store: s.Store} }
 func (s Server) Owed() ward.OwedServiceServer         { return OwedServiceServer{Store: s.Store} }
 func (s Server) RowSeal() ward.RowSealServiceServer   { return RowSealServiceServer{Store: s.Store} }
+func (s Server) StoreMark() ward.StoreMarkServiceServer {
+	return StoreMarkServiceServer{Store: s.Store}
+}

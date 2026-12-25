@@ -23,6 +23,8 @@ import (
 	"google.golang.org/grpc/status"
 	"google.golang.org/grpc/test/bufconn"
 
+	"github.com/lesomnus/payday/auth"
+
 	app "github.com/lesomnus/ward"
 	"github.com/lesomnus/ward/cli"
 	"github.com/lesomnus/ward/cmd"
@@ -232,6 +234,7 @@ func TestServe(t *testing.T) {
 	go cg.Serve(cl)
 	defer cg.Stop()
 
+	s.Auth = auth.Plain()
 	g, err := s.Grpc(ctx, c)
 	if err != nil {
 		t.Fatal(err)

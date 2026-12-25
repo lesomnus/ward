@@ -1422,10 +1422,14 @@ func (b0 OverrideListResponse_builder) Build() *OverrideListResponse {
 	return m0
 }
 
+// OverrideFilter is one thing a list of Overrides is asked for: the rows
+// that all it says is true of. A field compared for equality has the number
+// of the entity's own field, `ref` that of the key, and the two that bound a
+// field numbered n are 1000 + 2n and 1001 + 2n.
 type OverrideFilter struct {
 	state                  protoimpl.MessageState `protogen:"opaque.v1"`
 	xxx_hidden_Ref         *OverrideRef           `protobuf:"bytes,1,opt,name=ref"`
-	xxx_hidden_Rule        *string                `protobuf:"bytes,2,opt,name=rule"`
+	xxx_hidden_Rule        *string                `protobuf:"bytes,8,opt,name=rule"`
 	XXX_raceDetectHookData protoimpl.RaceDetectHookData
 	XXX_presence           [1]uint32
 	unknownFields          protoimpl.UnknownFields
@@ -1581,7 +1585,7 @@ const file_ward_override_svc_g_proto_rawDesc = "" +
 	"\x04next\x18\x02 \x01(\tB\x05\xaa\x01\x02\b\x02R\x04next\"I\n" +
 	"\x0eOverrideFilter\x12#\n" +
 	"\x03ref\x18\x01 \x01(\v2\x11.ward.OverrideRefR\x03ref\x12\x12\n" +
-	"\x04rule\x18\x02 \x01(\tR\x04rule2\xa0\x02\n" +
+	"\x04rule\x18\b \x01(\tR\x04rule2\xa0\x02\n" +
 	"\x0fOverrideService\x12/\n" +
 	"\x03Add\x12\x18.ward.OverrideAddRequest\x1a\x0e.ward.Override\x12/\n" +
 	"\x03Get\x12\x18.ward.OverrideGetRequest\x1a\x0e.ward.Override\x123\n" +
