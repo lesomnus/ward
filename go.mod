@@ -28,7 +28,7 @@ require (
 	ariga.io/atlas v1.3.0
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/lesomnus/otx v0.0.0-20261013182912-d2af55df512e
-	github.com/lesomnus/payday v0.2.0
+	github.com/lesomnus/payday v0.2.1
 	github.com/lesomnus/protobuf-patch v0.1.0
 	github.com/lesomnus/xli v0.0.0-20261009121920-4ce270c7448c
 	github.com/lesomnus/xli/cfg v0.1.4-0.20261123042429-3e6291b33598
