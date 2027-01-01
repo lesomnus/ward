@@ -1,5 +1,6 @@
-// Package engine is where Ward's evaluation loop lives. For now it holds what
-// the loop's writes stand on: the mark that says a write is the loop's own, the
+// Package engine is where Ward's evaluation loop lives: the normalizer, the
+// evaluator, the node gate and canary, the Store, and the loop that ties them.
+// The loop's writes stand on the mark that says a write is the loop's own, the
 // recorder filter that keeps those writes off the trail, and the transaction a
 // tick commits in.
 //

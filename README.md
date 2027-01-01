@@ -9,9 +9,9 @@ plan is [#21](https://github.com/lesomnus/ward/issues/21).
 
 ## Status
 
-A first prototype: everything but the Collector exporter adapter
-([#41](https://github.com/lesomnus/ward/issues/41)) runs, and runs together in
-`deploy/compose`.
+A first prototype: everything runs, and runs together in `deploy/compose` --
+as `ward serve`, or as the ward exporter inside a Collector (`deploy/README.md`,
+"Ward inside a Collector").
 
 - **Signals in**: OTLP over gRPC and HTTP (gzip), with a bounded queue that
   tells a Collector to retry when it is full.
