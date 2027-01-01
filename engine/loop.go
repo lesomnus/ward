@@ -173,13 +173,27 @@ func (e *Engine) recover(ctx context.Context) error {
 		e.log.WarnContext(ctx, "down longer than the recovery window; closing open issues",
 			slog.Time("date_alive", l.DateAlive), slog.Int("issues", len(l.Open)))
 		var w Write
+		closed := map[condKey]bool{}
 		for _, i := range l.Open {
 			i.State = StateClosed
 			i.CloseReason = ReasonDiagGap
 			i.DateClosed = i.DateSeen
 			i.attend()
 			w.Transitions = append(w.Transitions, Transition{Event: EventClose, Date: now, Issue: i})
+			closed[condKey{i.Rule, i.Node, i.Key}] = true
 		}
+		// A one_shot shelve lasts until its Issue closes, here as where the
+		// evaluator closes one.
+		kept := l.Overrides[:0]
+		for _, o := range l.Overrides {
+			if o.Kind == OverrideShelveOneShot && closed[condKey{o.Rule, o.Node, o.Key}] {
+				o.Delete = true
+				w.Overrides = append(w.Overrides, o)
+				continue
+			}
+			kept = append(kept, o)
+		}
+		l.Overrides = kept
 		evs, err := e.Store.Commit(ctx, w)
 		if err != nil {
 			return err
