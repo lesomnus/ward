@@ -417,3 +417,117 @@ func TestOperatorStateSurvivesRestart(t *testing.T) {
 		t.Error("acknowledged again after the restart")
 	}
 }
+
+// A one_shot shelve lasts until its Issue closes, and a Ward that was down
+// longer than the recovery window closes it: the shelve goes with the Issue,
+// and what else the operator set stays.
+func TestOneShotShelveEndsWithTheIssueALongGapCloses(t *testing.T) {
+	ctx := context.Background()
+	c, addr := embedded(t, t.TempDir())
+	c.Engine.RecoveryWindow = 500 * time.Millisecond
+
+	start := func() (*cli.Instance, *grpc.ClientConn) {
+		i, err := cli.Start(ctx, c, 16)
+		if err != nil {
+			t.Fatalf("start: %v", err)
+		}
+		conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return i, conn
+	}
+	stop := func(i *cli.Instance, conn *grpc.ClientConn) {
+		conn.Close()
+		sctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+		defer cancel()
+		if err := i.Shutdown(sctx); err != nil {
+			t.Fatalf("shutdown: %v", err)
+		}
+	}
+
+	i, conn := start()
+	issues := app.NewIssueServiceClient(conn)
+	conds := app.NewConditionServiceClient(conn)
+	is := waitIssue(t, issues, i, "app.error")
+	ref := app.ConditionRef_builder{Rule: "app.error", Node: "n1"}.Build()
+	if _, err := conds.Shelve(ctx, app.ConditionShelveRequest_builder{Ref: ref, Mode: "one_shot"}.Build()); err != nil {
+		t.Fatalf("shelve: %v", err)
+	}
+	if _, err := conds.RemoveFromService(ctx, app.ConditionRemoveFromServiceRequest_builder{Ref: ref}.Build()); err != nil {
+		t.Fatalf("out of service: %v", err)
+	}
+	stop(i, conn)
+
+	time.Sleep(2 * c.Engine.RecoveryWindow)
+
+	i, conn = start()
+	defer func() { stop(i, conn) }()
+	issues = app.NewIssueServiceClient(conn)
+	conds = app.NewConditionServiceClient(conn)
+	all := true
+	deadline := time.Now().Add(10 * time.Second)
+	for {
+		// The API answers before the recovery has committed.
+		got, err := issues.Get(ctx, app.IssueGetRequest_builder{Ref: app.IssueRef_builder{Id: is.GetId()}.Build(), Select: app.IssueSelect_builder{All: &all}.Build()}.Build())
+		if err == nil && got.GetState() == "closed" && got.GetCloseReason() == "interrupted.diag_gap" {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("after the gap: state %s, close reason %s: %v", got.GetState(), got.GetCloseReason(), err)
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+
+	// The next Issue of the Condition is not shelved, and is still out of
+	// service.
+	deadline = time.Now().Add(10 * time.Second)
+	for {
+		appError(t, i)
+		rule := "app.error"
+		res, err := issues.List(ctx, app.IssueListRequest_builder{Filters: []*app.IssueFilter{app.IssueFilter_builder{Rule: &rule}.Build()}}.Build())
+		var next *app.Issue
+		for _, v := range res.GetItems() {
+			if v.GetState() != "closed" {
+				next = v
+			}
+		}
+		if next != nil {
+			if next.GetShelved() || !next.GetOutOfService() {
+				t.Errorf("the next issue: shelved %v, out of service %v", next.GetShelved(), next.GetOutOfService())
+			}
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("no issue after the gap: %v", err)
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	cv, err := conds.Get(ctx, app.ConditionGetRequest_builder{Ref: ref}.Build())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cv.GetShelved() || !cv.GetOutOfService() {
+		t.Errorf("the condition after the gap: shelved %v, out of service %v", cv.GetShelved(), cv.GetOutOfService())
+	}
+
+	// And in the Store: a start inside the window reads back what is there.
+	stop(i, conn)
+	c.Engine.RecoveryWindow = 10 * time.Second
+	i, conn = start()
+	conds = app.NewConditionServiceClient(conn)
+	deadline = time.Now().Add(10 * time.Second)
+	for {
+		cv, err := conds.Get(ctx, app.ConditionGetRequest_builder{Ref: ref}.Build())
+		if err == nil && cv.GetOutOfService() {
+			if cv.GetShelved() {
+				t.Error("the one_shot shelve was still stored after the gap")
+			}
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("the condition after the second restart: %v %v", cv, err)
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+}
